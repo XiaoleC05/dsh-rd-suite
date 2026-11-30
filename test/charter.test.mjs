@@ -38,7 +38,7 @@ test('十节标题齐全', () => {
     '# 6 交付报告',
     '# 7 已装能力',
     '# 8 安全红线',
-    '# 9 降重',
+    '# 9 输出风格',
   ]) {
     assert.ok(text.includes(heading), `宪章缺少 ${heading}`)
   }
@@ -83,13 +83,15 @@ test('体积只记录、不设硬上限', () => {
   console.log(`宪章当前 ${text.length} 字符`)
 })
 
-test('降重段写清四类重复与四条命令', () => {
-  for (const kind of ['文风', '术语', '段落雷同', '近似段落'])
-    assert.ok(text.includes(kind), `降重段缺少「${kind}」`)
-  for (const command of ['aigc-check', 'dup-check', 'near-dup', 'code-dup'])
-    assert.ok(text.includes(command), `降重段缺少命令 ${command}`)
-  assert.match(text, /深度同义改写工具判不出/u, '要写明工具的能力边界')
-  assert.match(text, /模式仓库 scripts\//u, '要写清脚本在模式仓库里')
+test('输出风格段写清判定、阈值与复查脚本', () => {
+  for (const kind of ['套话', '术语', '段落雷同', '近似段落'])
+    assert.ok(text.includes(kind), `风格段缺少「${kind}」`)
+  assert.match(text, /style-gate\.js/u, '要指出判定实现')
+  assert.match(text, /checkStyle/u, '要写清入口函数')
+  assert.match(text, /80 分/u, '要写清阈值')
+  for (const command of ['dup-check', 'near-dup', 'code-dup'])
+    assert.ok(text.includes(command), `缺少复查脚本 ${command}`)
+  assert.match(text, /代码格式不由本模式负责/u, '要写明格式交给项目自己的工具')
 })
 
 /**
@@ -118,5 +120,9 @@ test('suffix 不计入宪章正文预算', () => {
   // 且 suffix 没有被误算进正文。
   assert.ok(text.length > 2000, `正文只有 ${text.length} 字符`)
   assert.ok(suffix().length > 0)
-  assert.equal(text.includes('结束任务前在内部逐项核对'), false, 'suffix 的独有内容不该出现在 prefix 里')
+  assert.equal(
+    text.includes('结束任务前在内部逐项核对'),
+    false,
+    'suffix 的独有内容不该出现在 prefix 里',
+  )
 })

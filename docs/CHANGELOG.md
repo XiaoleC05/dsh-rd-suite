@@ -1,5 +1,13 @@
 # 变更日志
 
+## 1.5.0 — 2026-11-30
+
+- 下线代码修正：移除 `code_standardize` / `code_list_files` 工具、写后自动格式化、模块关闭审计与 `auditMode`；
+  代码格式交给仓库自带的 oxfmt / prettier / eslint / biome。
+- 概览数据源保留：`/dsh-code-pipeline/api/status` 迁到融合插件根，前端无需改动。
+- 新增 `lib/style-gate.js`：套话词表 + 句式变异度打分，低于 80 分提示改写；只记命中与分数，不存正文。
+- 宪章 §7 删掉 code_standardize 条目；§9 从「降重五层命令」改为「输出风格判定 + 可选复查脚本」。
+- 用例 593；门禁八项全过。
 ## 1.4.1 — 2026-11-28
 
 - 三个脚本支持 `--root`：near-dup / link-check / code-dup 现在能指向任意项目，不再只扫自己仓库。
