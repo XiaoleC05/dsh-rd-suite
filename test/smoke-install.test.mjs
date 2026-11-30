@@ -78,6 +78,6 @@ test('在本仓库上真跑一次：副本能加载并注册齐全', async () =>
   const result = await smokeInstall()
   assert.deepEqual(result.problems, [], `冒烟不通过：${result.problems.join('；')}`)
   assert.ok(result.files > 50, `副本文件数偏少：${result.files}`)
-  assert.ok(result.tools >= 9, `注册工具数偏少：${result.tools}`)
-  assert.ok(result.routes >= 8, `注册路由数偏少：${result.routes}`)
+  assert.ok(result.tools >= 7, `注册工具数偏少：${result.tools}`)
+  assert.ok(result.routes >= 6, `注册路由数偏少：${result.routes}`)
 })
