@@ -29,7 +29,7 @@ import { errorPayload } from './code-pipeline/lib/payload.js'
 export const name = 'rd-suite'
 
 /** 成员声明的服务并集。 */
-export const inject = ['tools', 'webServer', 'systemPrompt', 'subprocess', 'workingDirectory']
+export const inject = ['webServer', 'tools', 'systemPrompt', 'subprocess', 'workingDirectory']
 
 /**
  * 融合配置。
@@ -74,7 +74,9 @@ export function apply(ctx, config) {
       status: 200,
       headers: { 'content-type': 'application/json; charset=utf-8', ...REJECTION_HEADERS },
     })
-  ctx.effect(() =>
+  const effect = typeof ctx.effect === 'function' ? ctx.effect.bind(ctx) : null
+  if (effect === null) return
+  effect(() =>
     ctx.webServer.register({
       kind: 'exact',
       path: `${API_PREFIX}/status`,
