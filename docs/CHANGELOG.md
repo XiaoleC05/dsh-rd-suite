@@ -1,5 +1,12 @@
 # 变更日志
 
+## 1.5.2 — 2026-11-30
+
+- 发布准备：去掉 `private`、许可证定为 MIT（新增 LICENSE）、补 repository / keywords / author / homepage /
+  bugs，`publishConfig` 固定发到 registry.npmjs.org（本机默认 registry 是只读镜像）。
+- 清掉 code-pipeline 子包遗留：`.gitignore`、`pnpm-lock.yaml`、`package.json`、`cordis.patch.yml`、
+  `icon.svg`、`lib/engines/index.js`、`scripts/`——它们既无人引用也会让读者以为这里是独立包。
+- 打包：128 个文件 / 334 KB（压缩后）/ 966 KB（解包后）。用例 524。
 ## 1.5.1 — 2026-11-30
 
 - 从根源清理：删掉已下线功能的全部死代码（code-pipeline 的 index、presets、locale、engines、tree、

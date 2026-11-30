@@ -45,6 +45,7 @@
 | `lib/` | 共享底座：错误码表、体积上限与超限策略、重试与降级判定、工具耗时统计 |
 | `locale/` | 面板文案的中英词条（按语言分文件） |
 | `icon.svg` | 插件图标源文件（面板内用的是内联 SVG，同一套线条） |
+| `LICENSE` | MIT 许可证，npm 发布必需 |
 | `README.md` | 本文件：安装、结构、门禁与迭代进度 |
 | `docs/` | 设计与明细文档：`DESIGN.md`、`DETAIL.md`、`OVERFLOW.md`、`REGISTRY.md`、`SKILL-VERSIONS.md` |
 | `scripts/charter-overlap.mjs` | 宪章与技能的行文重叠检查（12 字以上成句重复） |

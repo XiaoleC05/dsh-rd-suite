@@ -1,7 +1,6 @@
 {
   "name": "dsh-rd-suite",
-  "version": "1.5.1",
-  "private": true,
+  "version": "1.5.2",
   "type": "module",
   "scripts": {
     "build": "node scripts/build-client.mjs",
@@ -32,7 +31,8 @@
     "locale/*.json",
     "docs",
     "icon.svg",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "dependencies": {
     "@biomejs/js-api": "^6.1.0",
@@ -73,8 +73,8 @@
     }
   },
   "engines": {
-    "dsh": ">=0.2.2-rc.5",
-    "node": ">=22"
+    "node": ">=22",
+    "dsh": ">=0.2.2-rc.5"
   },
   "repository": {
     "type": "git",
@@ -87,5 +87,14 @@
     "workflow",
     "agent-preset"
   ],
-  "license": "UNLICENSED"
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "author": "XiaoleC05",
+  "homepage": "https://github.com/XiaoleC05/dsh-rd-suite#readme",
+  "bugs": {
+    "url": "https://github.com/XiaoleC05/dsh-rd-suite/issues"
+  }
 }

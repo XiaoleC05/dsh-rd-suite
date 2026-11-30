@@ -1,0 +1,5 @@
+chore(release): 1.5.2 发布准备（MIT + npm 元数据 + 清理子包遗留）
+
+- 去掉 private，许可证 MIT，新增 LICENSE；publishConfig 固定 npmjs。
+- 清理 code-pipeline 子包遗留文件（6 个文件 + 2 个目录）。
+- 打包 128 文件 / 334 KB；用例 524；门禁八项全过。
