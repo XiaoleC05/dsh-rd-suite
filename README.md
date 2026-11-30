@@ -1,22 +1,82 @@
-# dsh-rd-suite · 研发工作台
+# dsh-rd-suite
 
-一个 bundle（一个安装项、一个仓库）。侧栏只有一个研发入口「研发工作台」；插件列表只有 **3 行**：
+DeepSeek Harness 的研发模式：一个插件，把「分级 → 侦察 → 实现 → 验证 → 独立验收 → 交付」固化成流程，并接上 GitHub Issue 优先与长期记忆。
 
-| 行 | 内容 |
+装上它，你在 DSH 里多一个可选的 Agent 预设（研发模式），以及 7 个工具、13 个技能和侧栏入口。
+
+## 它解决什么
+
+| 问题 | 这里的做法 |
 |---|---|
-| `preset-rd` | 研发模式：官方 `ptc` 预设的超集（含 `run_code` 程序化调用、定时任务、`subagent_fork`），外加分级流水线、验收关卡、独立验收与领域技能 |
-| `github-issue-first-workflow`（行 id，历史包名；融合主体） | 一个插件主体：代码标准化工具、**GitHub 固定流程**（G0 预检 → 每模块一个 Issue → 分支 → 原子提交 → 代码审计 → PR/合并 → 关闭 → 发版）与全部界面 |
-| `context7-mcp` | context7 文档检索 MCP |
+| 上手就改代码，改完说不清对不对 | 先分级（L0–L3），L2/L3 先出规格卡与验收标准，改完逐条给证据 |
+| 一个仓库从没碰过，不知道从哪看 | 仓库地图按预算输出骨架，先看结构再决定读哪几段 |
+| 交付时说不清做了什么 | 交付报告固定写结论、改动、验收、审计四行 |
+| 跨会话接着做，上下文全丢 | 长期记忆按模板/坑/修法/策略四类存，开工前先检索 |
+| Issue、分支、提交、合并各做各的 | GitHub 流程固化为 7 步，一步不落 |
 
-## 界面
+## 安装
 
-- 侧栏「研发工作台」→ 入口页：页内标签「概览」「代码修正」「记忆库」。记忆库可搜索、按类型筛选、查看全文并复制，数据来自 `/dsh-rd-memory/api`。概览顺序为 **状态带 → 三步开始 → S1–S8 流水线（标出 S5/S6 两道关卡）→ 分级与关卡 → 已装能力 → 与其他模式的区别（折叠）**；内容限宽 1040px 居中，窄主区单列，不再横向溢出。
-- 标签栏支持方向键 / Home / End 漫游；成员页面（代码修正）首次打开才挂载，切换标签保留勾选与结果；成员页面缺失时给出提示。
-- 代码审查与修正分两层，都不用手动触发：写入或修改代码文件后即时按项目规范格式化；每个模块关闭时（`github_workflow` 的 `close_issue`）对本次改动的文件整体审计一次，`checked/fixed/remaining` 直接写进工具结果。面板只用于复查。
+**从 npm（推荐）**
 
-## 文档索引
+```bash
+plugin_manager install_bundle target=dsh-rd-suite
+```
 
-所有文档的入口在 [docs/INDEX.md](docs/INDEX.md)：认识包 / 怎么干活 / 交付发布 / 技能内参考，四类各一张表。
+**从 tgz 文件（不联网分发）**
+
+```bash
+plugin_manager install_bundle target=file:C:\path\dsh-rd-suite-<版本>.tgz
+```
+
+**从本地目录（开发时）**
+
+```bash
+plugin_manager install_bundle target=link:D:\path\dsh-rd-suite
+```
+
+安装后重启 DSH。侧栏出现研发工作台图标，预设列表里多一个「研发模式」。
+
+## 装完你得到什么
+
+| 能力 | 形态 | 说明 |
+|---|---|---|
+| 研发模式预设 | Agent 预设 | 分级、流水线、关卡、报告模板都在预设的提示词里 |
+| GitHub 流程 | `github_workflow` 工具 | 预检 → 建单 → 分支 → 提交 → PR → 合并 → 关单 |
+| 长期记忆 | `memory_*` 六件套 | save / search / list / read / export / import |
+| 13 个技能 | 按需加载 | 规格、计划、隔离工作区、调试、测试、数据、Web、AI、降重、自检、复盘、生态 |
+| 侧栏面板 | rd-hub | 概览、记忆库、模式说明 |
+| 文档检索 | context7 MCP | 查库文档；未连不影响其它能力 |
+
+## 使用场景
+
+**日常小改**
+说清要改什么即可。L0/L1 不写规格卡，直接改、直接验。
+
+**接手陌生仓库**
+先让它出仓库地图与依赖关系，再挑一处改动。技能 `rd-plan` 会先给两三个方案。
+
+**缺陷排查**
+走 `rd-debug` 四阶段：稳定复现 → 定位到文件与行 → 最小修复 → 补一条会在旧代码上失败的测试。
+
+**带 GitHub 流程交付**
+L2 以上会自动走 Issue 优先流程：一个模块一个 Issue，一次原子提交，一个 PR。
+
+## 配置
+
+| 配置 | 默认 | 作用 |
+|---|---|---|
+| `memory` | 自动 | 长期记忆的存储位置与上限 |
+| `githubIssueFirstWorkflow` | `false` | 兼容旧预设的开关，新模式恒为开启 |
+| 风格判定 | 库函数 | `lib/style-gate.js` 的 `checkStyle` 给交付前的文本打分，不拦截生成 |
+
+## 故障排查
+
+| 现象 | 先查 |
+|---|---|
+| 侧栏没有图标 | 宿主日志里有没有 `dsh-rd-suite: failed to import`；依赖装没装 |
+| 工具列表里没有 `github_workflow` | 预设是否选中研发模式；插件是否启用 |
+| `git push` 报连不上代理 | 关掉代理软件后清 `http.https://github.com.proxy`，或启动代理 |
+| 记忆里搜不到旧结论 | 换机器要 `memory_export` / `memory_import` |
 
 ## 结构
 
@@ -40,14 +100,16 @@
 | `scripts/flow-drill.mjs` | 全流程演练：假 git/gh 跑通建单、分支、PR、合并、关闭七步 |
 | `scripts/memory-recall.mjs` | 记忆召回基准：top1 准确率与 MRR，低于阈值即失败 |
 | `scripts/doc-cmd-check.mjs` | 校验文档里的示例命令：脚本存在、参数有出处 |
-| `scripts/board.mjs` | 刷新 README 里的迭代进度块（标记之间替换，幂等） |
+| `scripts/board.mjs` | 刷新 README 里的进度块（标记之间替换，幂等） |
 | `scripts/release.mjs` | 版本推进：每 10 轮 minor，其余 patch，同时改清单与 CHANGELOG 骨架 |
 | `lib/` | 共享底座：错误码表、体积上限与超限策略、重试与降级判定、工具耗时统计 |
 | `locale/` | 面板文案的中英词条（按语言分文件） |
 | `icon.svg` | 插件图标源文件（面板内用的是内联 SVG，同一套线条） |
 | `LICENSE` | MIT 许可证，npm 发布必需 |
-| `README.md` | 本文件：安装、结构、门禁与迭代进度 |
-| `docs/` | 设计与明细文档：`DESIGN.md`、`DETAIL.md`、`OVERFLOW.md`、`REGISTRY.md`、`SKILL-VERSIONS.md` |
+| `docs/INDEX.md` | 文档索引：每份文档一句话说明 |
+| `docs/REGISTRY.md` · `docs/OVERFLOW.md` · `docs/SKILL-VERSIONS.md` · `docs/glossary.json` | 术语表、超限说明与技能版本对账表 |
+| `README.md` | 本文件：安装、结构、能力与门禁 |
+| `docs/` | 开发者文档：`DESIGN.md`、`DETAIL.md`、`CHANGELOG.md`、`ITERATION.md`、`ITERATIONS.md`、`CHECKLIST.md`（**不随 npm 包分发**） |
 | `scripts/charter-overlap.mjs` | 宪章与技能的行文重叠检查（12 字以上成句重复） |
 | `scripts/ci-parity.mjs` | CI 覆盖度：workflow 是否跑构建 / 测试 / 全量门禁 |
 | `scripts/claim-audit.mjs` | 无证据断言审查：结论句必须邻近有证据 |
@@ -70,22 +132,15 @@
 | `scripts/secret-scan.mjs` | 提交前密钥扫描：厂商前缀、私钥块、键名 + 高熵值，命中打码输出 |
 | `scripts/commit-msg.mjs` | 提交信息校验：类型白名单、header 70+、footnote，并推导 semver 与 CHANGELOG 条目 |
 | `docs/REFERENCES.md` | 参考项目调研：取用了哪些高星项目、哪些没取用及理由 |
-| `docs/ITERATION.md` · `docs/ITERATIONS.md` · `docs/CHECKLIST.md` | 100 轮迭代协议、逐轮账本与每 10 轮横向检查清单 |
+| `docs/ITERATION.md` · `docs/ITERATIONS.md` · `docs/CHECKLIST.md` | 迭代协议、逐轮账本与体检清单（仅仓库） |
 | `cordis.patch.yml` | 上面 3 行的完整声明，头部有相对官方 `ptc` 预设的差异表 |
-| `docs/` | `DESIGN.md`（设计与成本模型）、`DETAIL.md`（插件详情页）、`CHANGELOG.md` |
+| `docs/` | 同上：设计、明细与变更记录，仓库内保留、发布时排除 |
 
 | `scripts/rd-doctor.mjs` | 七项自检合一个入口：工具清单 / 技能版本 / 宪章重叠 / 引用完整 / git 网络 / CI 覆盖 / 交付门禁 |
 | `scripts/perf-budget.mjs` | 给自检入口与全量测试设耗时预算，专抓「悄悄慢一个数量级」 |
 | `lib/doc-set.js` | 降重检查共用的默认文档集（README + docs + 技能正文） |
 | `scripts/code-dup.mjs` | 源码重复检测（jscpd 包装，重复行占比超 3% 报错） |
 | `scripts/near-dup.mjs` | 近似重复检测（SimHash 预筛 + bigram Jaccard，抓机械改写） |
-## 新增的三个流程技能
-
-| 技能 | 什么时候用 | 来源 |
-|---|---|---|
-| `rd-plan` | 动手前先给 2–3 个方案与取舍，再定稿计划（含风险与回滚点） | Superpowers 的 brainstorming / writing-plans |
-| `rd-worktree` | 多文件改动或需并行验证时用 git worktree 隔离，含五个实测坑 | Superpowers 的 using-git-worktrees |
-| `rd-debug` | 缺陷按四阶段走：稳定复现 → 定位到可改之处 → 最小修复 → 补回归测试 | Superpowers 的 systematic-debugging |
 
 ## 依赖与联网
 
@@ -101,138 +156,15 @@
 
 引入新依赖的门槛写在 [docs/REFERENCES.md](docs/REFERENCES.md) 的判断标准里：说清装什么、解决什么、缺失时降级成什么。
 
-## 宪章体积
-
-宪章不设硬上限：`node scripts/health.mjs` 只报当前字符数。低于 2000 视为内容丢失、高于 12000 提醒把细节下沉到技能，中间区间自由增长。加规则时的唯一标准是「这条必须每轮都在吗」，不是字数。
-
-## 降重五层
-
-文本四层（文风 / 术语 / 段落重复 / 机械改写）+ 源码一层（jscpd）。命令与判定口径见 `skills/rd-copy/SKILL.md`；近似与源码两层带 `--strict`。
-
-| 层 | 命令 | 阈值 |
-|---|---|---|
-| 段落重复 | `node scripts/dup-check.mjs` | 完全相同即报 |
-| 机械改写 | `node scripts/near-dup.mjs --strict` | bigram 相似度 ≥ 0.55 |
-| 源码重复 | `node scripts/code-dup.mjs --strict` | 重复行占比 > 3% |
-
-深度同义改写（整句换说法）字面算法抓不到——实测改写后相似度只有 0.318，那一层只能人工复核。
-
-## 仓库卫生
-
-换行由 `.gitattributes` 统一为 LF，`test/hygiene.test.mjs` 校验跟踪文件不混用换行、不带 BOM。三个检查脚本（`secret-scan` / `term-check` / `dup-check`）**不带参数时默认扫全仓**，全面体检不必手拼文件列表。
-
-## 一个入口
-
-`node scripts/rd-doctor.mjs` 依次跑工具清单、技能版本、宪章重叠、引用完整、git 网络、CI 覆盖与交付门禁七项，逐项计时并给一行结论；`--json` 供脚本消费。交付前只跑这一条即可。
-
-## 持续集成
-
-`.github/workflows/checks.yml` 在 push 与 PR 上跑同一套门禁：构建产物、测试、`preflight` 七项。命令写死在 workflow 里会漂移，所以 `test/ci-workflow.test.mjs` 断言它逐字等于 `package.json` 的 `test` 脚本，并对齐 Node 22。
-
-## 发布说明
-
-`node scripts/release-notes.mjs --version 0.66.1` 从 CHANGELOG 取版本块，按新增 / 修复 / 文档分桶，套用户向四段模板；「一句话变化」与「需要你做什么」留占位由人补。措辞规则见 `skills/rd-copy/references/release-notes.md`。
-
-## 无证据断言
-
-`node scripts/claim-audit.mjs --strict 草稿.md` 逐句找「已完成 / 全部通过 / 应该可以」这类断言，要求同句或邻近几行里有证据（命令、比例、测试输出、`文件:行`、箭头结果）；写了「未验证 / 未做」的诚实标注不报。**用途是交付报告草稿**，不是历史账本——账本的证据在提交里，不在行内。
-
-## 技能命中率
-
-`node scripts/skill-hits.mjs --window 20` 从迭代账本读最近若干轮，区分「引用了技能」「显式没用」「漏记」三类并给出命中率。协议要求每轮记账行写明所用技能，否则算漏记。
-
-## 宪章与技能分工
-
-`node scripts/charter-overlap.mjs --strict` 比较宪章与十个技能的**行文**（先剔掉命令、代码、表格与英文标识符），12 字以上的成句重复会被点名——同一句话两边都写，改一处忘一处必然互相矛盾。
-
-## 引用完整性
-
-`node scripts/link-check.mjs --strict` 校验 README、docs 与技能正文里的链接和路径：只认带目录的仓库路径，外链与纯锚点跳过，技能正文里的 `references/…` 相对技能目录解析。能力清单记在 [docs/REGISTRY.md](docs/REGISTRY.md)。
-
-## 技能使用频率
-
-`node scripts/skill-usage.mjs` 统计技能名在各证据面（迭代账本、变更日志、README、宪章、其它技能正文、记忆样例）的引用量，结合正文体积给出「合并候选 / 保持 / 留意」建议。**口径说明**：统计的是可观测引用，不是真实调用次数——客户端不上报，这是能拿到的最强代理指标。
-
-## 技能加载成本
-
-`node scripts/skill-cost.mjs` 列出每个技能的正文体积（加载时进上下文）与 references 体积（按需读取），按正文排序并检查 3000 字符预算；`--json` 供脚本消费。
-
-## 工具清单对账
-
-`node scripts/tool-inventory.mjs --strict` 从源码抽出实际注册的工具（两种注册写法都认），与 README 工具表和宪章 §7 逐一比对；漏写会点名并给出补法。
-
-## CI 覆盖
-
-`node scripts/ci-parity.mjs --strict` 从 `.github/workflows` 抽出所有 `run:` 命令，逐项核对构建、测试与全量门禁是否被 CI 覆盖；缺项时退出码 1。preflight 的第八道门禁就用它，所以「CI 与本地同一套」不再依赖手写断言。
-
-## 审计模式
-
-插件配置 `auditMode` 决定模块关闭时的审计会不会改文件：
-
-| 值 | 行为 |
-|---|---|
-| `fix`（默认） | 发现格式偏差就改写，并在结果里给出检查数 / 待修 / 已修 |
-| `report` | 只查不改，结果标 `reportOnly`，文件内容与 mtime 都不动 |
-
-非法值回落到 `fix` 并记一条警告。测试会验证 `report` 模式下文件**内容与 mtime 都不变**，而不是只看返回值。
-
-## git 凭据与网络
-
-如果每次 git 操作都弹窗要求选 GitHub 账户，或者 push 卡住，先跑：
-
-```
-node scripts/git-net-check.mjs --network
-```
-
-它检查四项配置并给出可直接粘贴的修复命令：
-
-| 症状 | 根因 | 修法 |
-|---|---|---|
-| 每次弹窗选账户 | 系统级 `credential.helper=manager`（GCM）在有多个账户时弹框 | `git config --global credential.https://github.com.helper "!gh auth git-credential"` |
-| 弹窗等待 | 缺凭据时 GCM 弹框而不是失败 | `git config --global credential.interactive false` |
-| `curl 56 / Connection was reset` | git 不走系统代理 | `git config --global http.https://github.com.proxy http://127.0.0.1:7890` |
-| `schannel: failed to receive handshake` | schannel 后端在代理下握手失败 | `git config --global http.sslBackend openssl` |
-
-代理端口按本机实际改（本机用 FlClash，默认 HTTP 代理在 `127.0.0.1:7890`）。代理软件没运行时这一项会连不上，`git-net-check` 会点名「代理端口连不上」并给出两条修法：启动代理，或清掉该配置改直连。
-
-## 超限行为
-
-五项体积上限与超限后的行为（截断 / 拒绝 / 分页）逐项写在 [docs/OVERFLOW.md](docs/OVERFLOW.md)，与 `lib/limits.js` 的 `OVERFLOW_POLICY` 由测试校验一致。
-
-## 错误码
-
-四个成员返回的 code 集中登记在 `lib/error-codes.js`：每条给出中文说明 / 是否可重试 / 遇到该做什么。`test/error-codes.test.mjs` 会扫源码，出现未登记的码直接失败——新加码必须同时写下它的含义。
-
-可重试的只有真正的瞬时失败（超时 / 推送被拒 / 限流 / Issue 与 PR 读取偶发失败）；参数错误、权限不足、仓库状态不对都不在其中。
-
-## 迭代进度
-
-<!-- rd-board:start -->
-进度：100/100 轮 · 用例 563 · 版本 1.1.0 · 门禁 六项全过
-
-| 最近三轮 | 做了什么 |
-|---|---|
-| 第 98 轮 | 文档索引 + 索引不漏不虚 + 技能参考无孤儿；4 例测试 |
-| 第 99 轮 | 自检与全量测试耗时预算（实测 0.6 秒 / 1.9 秒）；5 例测试 |
-| 第 100 轮 | 第十次体检 + 总复盘 + 1.0.0；545 用例、133 次提交、100 条 Issue |
-<!-- rd-board:end -->
-
-## 安装
-
-最低 DSH 版本：`0.2.2-rc.5`（`package.json` 的 `engines.dsh`）。低于该版本会在运行期才暴露问题，`node scripts/verify-package.mjs` 会在仓库里直接拦下。
-与维护
-
-- 安装：`plugin_manager install_bundle target=D:/05_Code/dsh-rd-suite`。
-- 装好后重载：`plugin_manager set_bundle target=dsh-rd-suite enabled=false`，再 `enabled=true`；浏览器半需刷新页面。
-- 改宿主代码：直接改 `code-pipeline/`、`github/`，重载 bundle。
-- 改界面：改 `client-sources/<name>.js`，运行 `node scripts/build-client.mjs`，刷新页面。
-- 跑校验：`npm test`（入口页 + code-pipeline + github 共 88 个用例）与 `node --check client.js`。
-- 回到原生工具调用（不含 PTC）：把 `cordis.patch.yml` 里 `tool-executor-ptc` 那行改成 `disabled: true`，重载 bundle。
-- 只停用 GitHub 流程：做不到，它属于模式本身。没有 GitHub 远程仓库的项目自动走普通工程流程，其余项目一律按固定流程办。
-- 整体停用：`set_bundle` target=`dsh-rd-suite`，enabled=`false`。
 
 ## 注意
 
 - 一个 bundle 只有一个浏览器模块（模块 id = 包名）。
 - 预设行与 context7 行是 DSH 机制要求的独立行，不能并入融合主体。
 - `client-sources/cards.js`、`VENDORED` 常量与 `@local/dsh-rd-mode-cards` 这个客户端插件 id 都是历史命名，改名要同时改 `scripts/vendor-cards.mjs` 并重新生成。
+
+## 许可
+
+MIT。版权归 XiaoleC05。
+
+开发过程文档（迭代协议、逐轮账本、体检清单、设计说明）留在仓库的 `docs/` 里，不随 npm 包分发。

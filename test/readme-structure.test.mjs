@@ -38,8 +38,15 @@ test('结构表提到每个脚本', () => {
 })
 
 test('README 必备章节都在', () => {
-  for (const section of ['## 安装', '## 结构', '## 迭代进度', '## 注意']) {
+  for (const section of ['## 安装', '## 结构', '## 注意', '## 许可']) {
     assert.ok(readme.includes(section), `README 缺少 ${section}`)
+  }
+})
+
+test('README 面向使用者，不写开发过程账本', () => {
+  // 轮数、提交数、用例数属于开发过程，读者不需要；留在 docs/ 里。
+  for (const phrase of ['迭代进度', '100/100 轮', '第 100 轮', '轮迭代协议']) {
+    assert.equal(readme.includes(phrase), false, `README 不该出现「${phrase}」`)
   }
 })
 

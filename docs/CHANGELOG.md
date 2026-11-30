@@ -1,5 +1,21 @@
 # 变更日志
 
+本文件按版本倒序记录。每条写清「改了什么、为什么改、对使用者可见的影响」。
+
+## 索引
+
+- 1.x：发布准备与能力下线（代码修正下线、风格门禁、npm 分发）
+
+## 明细
+
+## 1.6.0 — 2026-11-30
+
+- README 面向使用者重写：先讲它解决什么、怎么装、装完得到什么、怎么用，再放结构表；
+  删掉迭代进度段（轮数、提交数、用例数属于开发过程，留在 docs/）。
+- npm 包不再带开发过程文档：docs 从整目录改为白名单（INDEX / REGISTRY / REFERENCES / OVERFLOW /
+  SKILL-VERSIONS / glossary），ITERATIONS、ITERATION、CHECKLIST、DESIGN、DETAIL、CHANGELOG 只留仓库。
+- 文档分数门禁不再评 CHANGELOG：条目式版本记录与「叙述像不像人写的」不是一回事。
+- 用例 525；门禁八项全过。
 ## 1.5.2 — 2026-11-30
 
 - 发布准备：去掉 `private`、许可证定为 MIT（新增 LICENSE）、补 repository / keywords / author / homepage /

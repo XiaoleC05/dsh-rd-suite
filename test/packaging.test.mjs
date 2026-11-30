@@ -79,8 +79,8 @@ test('成员实现、文档、locale 与图标都在清单里', () => {
     'cordis.patch.yml',
     'README.md',
     'icon.svg',
-    'docs/DESIGN.md',
-    'docs/REFERENCES.md',
+    'docs/INDEX.md',
+    'docs/REGISTRY.md',
     'locale/zh.json',
   ]) {
     assert.ok(covered(file), `files[] 未覆盖 ${file}`)

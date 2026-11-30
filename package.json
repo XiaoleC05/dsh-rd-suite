@@ -1,6 +1,6 @@
 {
   "name": "dsh-rd-suite",
-  "version": "1.5.2",
+  "version": "1.6.0",
   "type": "module",
   "scripts": {
     "build": "node scripts/build-client.mjs",
@@ -29,10 +29,15 @@
     "skills",
     "scripts",
     "locale/*.json",
-    "docs",
     "icon.svg",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "docs/INDEX.md",
+    "docs/REGISTRY.md",
+    "docs/REFERENCES.md",
+    "docs/OVERFLOW.md",
+    "docs/SKILL-VERSIONS.md",
+    "docs/glossary.json"
   ],
   "dependencies": {
     "@biomejs/js-api": "^6.1.0",
