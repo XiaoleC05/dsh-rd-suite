@@ -1,6 +1,6 @@
 {
   "name": "dsh-rd-suite",
-  "version": "1.4.1",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -37,6 +37,7 @@
   "dependencies": {
     "@biomejs/js-api": "^6.1.0",
     "@biomejs/wasm-nodejs": "^2.6.8",
+    "@deepseek-ai/cosmokit": "1.9.0",
     "@deepseek-ai/dsh-tools": "0.2.2-rc.5",
     "@deepseek-ai/schemastery": "~3.19.0",
     "@wasm-fmt/clang-format": "^23.1.1",
@@ -74,8 +75,5 @@
   "engines": {
     "dsh": ">=0.2.2-rc.5",
     "node": ">=22"
-  },
-  "devDependencies": {
-    "jscpd": "^4.3.0"
   }
 }
