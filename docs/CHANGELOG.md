@@ -1,5 +1,12 @@
 # 变更日志
 
+## 1.5.1 — 2026-11-30
+
+- 从根源清理：删掉已下线功能的全部死代码（code-pipeline 的 index、presets、locale、engines、tree、
+  policy、presets、standardize、audit、toolchain、languages、config），包体 1,647,479 → 1,502,151 字节（−8.8%），
+  文件 253 → 223。
+- 连带下线 13 个只测已删除代码的用例文件；测试 593 → 524，全部通过。
+- link-check 跳过 CHANGELOG / ITERATIONS：历史条目里的旧路径不算断链。
 ## 1.5.0 — 2026-11-30
 
 - 下线代码修正：移除 `code_standardize` / `code_list_files` 工具、写后自动格式化、模块关闭审计与 `auditMode`；
