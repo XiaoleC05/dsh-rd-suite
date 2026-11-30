@@ -64,9 +64,3 @@ test('行为抽查：列表走分页策略，offset 能继续取', () => {
   assert.equal(first.total, 5, 'total 要让调用方知道还有多少')
 })
 
-test('行为抽查：请求体超限走明确拒绝而非截断', () => {
-  assert.equal(OVERFLOW_POLICY.httpBodyBytes.policy, 'reject')
-  const source = readFileSync(join(root, 'code-pipeline', 'index.js'), 'utf8')
-  assert.match(source, /body-too-large/u, '超限必须返回明确错误码')
-  assert.match(source, /413/u, '超限必须用 413 状态码')
-})

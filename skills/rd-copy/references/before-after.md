@@ -35,7 +35,7 @@
 
 ### 改后
 
-把 `audit.js` 里的三段重复判断合并成一个 `shouldSkip()`，行为不变：`test/audit.test.mjs` 43 条仍全过。
+把 `audit.js` 里的三段重复判断合并成一个 `shouldSkip()`，行为不变：`test/style-gate.test.mjs` 43 条仍全过。
 
 改了：删掉三重排比与「至关重要」，直接说改了什么、怎么证明没改坏。
 

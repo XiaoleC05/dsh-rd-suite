@@ -62,6 +62,11 @@ export function resolveTarget(from, target) {
  * 待检查的文档清单。
  * @returns {string[]} 相对仓库根的文件名
  */
+/** 历史变更日志里的旧路径不算断链：它记录的是当时的状态。 */
+function isHistorical(file) {
+  return /CHANGELOG|ITERATIONS/u.test(file)
+}
+
 export function documents() {
   const found = ['README.md']
   for (const entry of readdirSync(join(root, 'docs'))) {
@@ -99,6 +104,7 @@ export function checkLinks(files = documents(), baseRoot = root) {
         broken.push({ file, target, kind: '链接' })
       }
     }
+    if (isHistorical(file)) continue
     for (const target of extractCodePaths(text)) {
       const atRoot = existsSync(join(baseRoot, target))
       // 技能正文里的 references/xxx.md 相对技能目录，先在技能目录找。

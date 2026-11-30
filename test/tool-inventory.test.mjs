@@ -25,29 +25,27 @@ test('ctx.tools.register 写法也能抽出来（缩进不影响）', () => {
   const source = `
     ctx.effect(() =>
       ctx.tools.register({
-        name: 'code_list_files',
+        name: 'memory_list',
         description: 'y',
       }),
     )
   `
-  assert.deepEqual(extractToolNames(source), ['code_list_files'])
+  assert.deepEqual(extractToolNames(source), ['memory_list'])
 })
 
 test('同一文件多个工具都能抽出来，且不重复', () => {
   const source = `
-    ctx.tools.register({ name: 'code_list_files' })
-    ctx.tools.register({ name: 'code_standardize' })
-    ctx.tools.register({ name: 'code_standardize' })
+    ctx.tools.register({ name: 'memory_list' })
+    ctx.tools.register({ name: 'memory_read' })
+    ctx.tools.register({ name: 'memory_read' })
   `
-  assert.deepEqual(extractToolNames(source), ['code_list_files', 'code_standardize'])
+  assert.deepEqual(extractToolNames(source), ['memory_list', 'memory_read'])
 })
 
-test('真实仓库：至少九个工具，包含 code_standardize 与 memory_search', () => {
+test('真实仓库：至少七个工具，包含 github_workflow 与 memory_search', () => {
   const names = inventory()
-  assert.ok(names.length >= 9, `实际 ${names.length} 个`)
+  assert.ok(names.length >= 7, `实际 ${names.length} 个`)
   for (const required of [
-    'code_standardize',
-    'code_list_files',
     'github_workflow',
     'memory_save',
     'memory_search',
@@ -66,5 +64,5 @@ test('文档对账：漏写会被点名', () => {
 
 test('文档里形如工具名的词才计入', () => {
   const mentioned = mentionedTools('memory_save 与 code_standardize，还有不存在的 ghost_tool')
-  assert.deepEqual(mentioned, ['code_standardize', 'memory_save'])
+  assert.deepEqual(mentioned, ['memory_save'])
 })
