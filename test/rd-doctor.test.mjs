@@ -7,7 +7,7 @@ import { test } from 'node:test'
 import { CHECKS, runChecks, runScript } from '../scripts/rd-doctor.mjs'
 
 test('清单覆盖门禁与专项审查，且都有脚本路径', () => {
-  assert.ok(CHECKS.length >= 7, `实际 ${CHECKS.length} 项`)
+  assert.ok(CHECKS.length >= 6, `实际 ${CHECKS.length} 项`)
   for (const check of CHECKS) {
     assert.match(check.script, /^scripts\/[\w-]+\.mjs$/u, `${check.name} 的脚本路径不对`)
     assert.ok(check.name !== '')
@@ -35,12 +35,12 @@ test('编排：按清单顺序执行，逐项计时', () => {
 
 test('编排：抛错被归为失败，不让整批中断', () => {
   const results = runChecks((check) => {
-    if (check.name === '宪章重叠') throw new Error('炸了\n第二行')
+    if (check.name === '引用完整') throw new Error('炸了\n第二行')
     return { ok: true, detail: 'ok' }
   })
   const failed = results.filter((item) => !item.ok)
   assert.equal(failed.length, 1)
-  assert.equal(failed[0].name, '宪章重叠')
+  assert.equal(failed[0].name, '引用完整')
   assert.match(failed[0].detail, /炸了/u, '只留首行，不铺整段堆栈')
 })
 

@@ -14,9 +14,6 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-import { analyze } from './aigc-check.mjs'
-import { findDuplicates } from './dup-check.mjs'
-import { findVariants, loadGlossary } from './term-check.mjs'
 import { verifyPackage } from './verify-package.mjs'
 import { smokeInstall } from './smoke-install.mjs'
 import { runDrill } from './flow-drill.mjs'
@@ -26,15 +23,6 @@ import { existsSync } from 'node:fs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 
-/** 参与 AIGC 与重复检查的文档。 */
-const DOCUMENTS = ['README.md', 'docs/DESIGN.md', 'docs/DETAIL.md', 'docs/CHANGELOG.md']
-
-/** 参与术语检查的文本。 */
-const TERM_TARGETS = [...DOCUMENTS, 'docs/CHECKLIST.md', 'docs/ITERATION.md']
-
-/** 文档 AIGC 最低分。 */
-export const MIN_DOC_SCORE = 80
-
 /**
  * 汇总门禁结果。
  * @param {{ name: string; ok: boolean; detail: string }[]} gates - 各门禁结果
@@ -43,58 +31,6 @@ export const MIN_DOC_SCORE = 80
 export function summarizeGates(gates) {
   const failed = gates.filter((gate) => !gate.ok).map((gate) => gate.name)
   return { ok: failed.length === 0, passed: gates.length - failed.length, failed }
-}
-
-/** 文档 AIGC 门禁。 */
-function docsGate() {
-  const low = []
-  for (const relative of DOCUMENTS) {
-    // CHANGELOG 是条目式版本记录：aigc-check 评的是叙述是否像人写的，
-    // 对并列条目天然误判，所以不纳入这个门禁（它仍受结构测试约束）。
-    if (relative.endsWith('CHANGELOG.md')) continue
-    const result = analyze(readFileSync(join(root, relative), 'utf8'))
-    if (result.score < MIN_DOC_SCORE) low.push(`${relative} ${result.score} 分`)
-  }
-  return {
-    name: '文档分数',
-    ok: low.length === 0,
-    detail:
-      low.length === 0
-        ? `${DOCUMENTS.length} 份都 ≥ ${MIN_DOC_SCORE}`
-        : `低于阈值：${low.join('；')}`,
-  }
-}
-
-/** 跨文件重复门禁。 */
-function duplicateGate() {
-  const duplicates = findDuplicates(
-    DOCUMENTS.map((relative) => ({
-      path: relative,
-      text: readFileSync(join(root, relative), 'utf8'),
-    })),
-  )
-  return {
-    name: '重复段落',
-    ok: duplicates.length === 0,
-    detail: duplicates.length === 0 ? '没有重复段落' : `${duplicates.length} 处重复`,
-  }
-}
-
-/** 术语一致性门禁。 */
-function termGate() {
-  const hits = findVariants(
-    TERM_TARGETS.map((relative) => ({
-      path: relative,
-      text: readFileSync(join(root, relative), 'utf8'),
-    })),
-    loadGlossary(),
-  )
-  return {
-    name: '术语一致',
-    ok: hits.length === 0,
-    detail:
-      hits.length === 0 ? `${TERM_TARGETS.length} 份文本无变体` : `${hits.length} 处用了变体写法`,
-  }
 }
 
 /** 打包校验门禁。 */
@@ -168,7 +104,7 @@ async function drillGate() {
  * @returns {Promise<{ gates: { name: string; ok: boolean; detail: string }[]; summary: { ok: boolean; passed: number; failed: string[] } }>} 结果
  */
 export async function runPreflight() {
-  const gates = [docsGate(), duplicateGate(), termGate(), packageGate(), await smokeGate(), await drillGate(), docCommandGate(), ciCoverageGate()]
+  const gates = [packageGate(), await smokeGate(), await drillGate(), docCommandGate(), ciCoverageGate()]
   return { gates, summary: summarizeGates(gates) }
 }
 

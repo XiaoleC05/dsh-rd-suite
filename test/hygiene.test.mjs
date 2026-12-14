@@ -44,12 +44,8 @@ test('跟踪的文本文件没有 BOM', () => {
   assert.deepEqual(withBom, [], `带 BOM 的文件：${withBom.join('、')}`)
 })
 
-test('三个检查脚本不带参数时能跑出结论，而不是只打印用法', () => {
-  for (const script of [
-    'scripts/secret-scan.mjs',
-    'scripts/term-check.mjs',
-    'scripts/dup-check.mjs',
-  ]) {
+test('密钥扫描不带参数时能跑出结论，而不是只打印用法', () => {
+  for (const script of ['scripts/secret-scan.mjs']) {
     const output = execFileSync(process.execPath, [script], { cwd: root, encoding: 'utf8' })
     assert.doesNotMatch(output, /^用法/mu, `${script} 仍在只打印用法`)
     assert.ok(output.trim() !== '', `${script} 没有输出结论`)

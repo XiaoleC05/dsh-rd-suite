@@ -7,8 +7,8 @@
 | 项目 | 星数 | 取用的点 | 落地位置 |
 |---|---|---|---|
 | [github/spec-kit](https://github.com/github/spec-kit) | 151,715 | 规格产物拆成 spec / plan / tasks 三件套，配 clarify（先问清）、analyze（交叉核对）、checklist（开工前自检）三个动作 | `skills/rd-spec`（#14） |
-| [blader/humanizer](https://github.com/blader/humanizer) | 74,024 | 结构型 AI 痕迹清单：不是 X 而是 Y、三连排比、破折号泛滥、加粗标签、拔高收尾、聊天残留；以及「没有样本时按文体判断」的口径 | `skills/rd-copy`、`scripts/aigc-check.mjs`（#14） |
-| [op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh) | 23,877 | 上面那套规则的中文表述与例子 | `skills/rd-copy`（#14） |
+| [blader/humanizer](https://github.com/blader/humanizer) | 74,024 | 结构型 AI 痕迹清单：不是 X 而是 Y、三连排比、破折号泛滥、加粗标签、拔高收尾、聊天残留 | 曾落地 rd-copy / aigc-check，2.0 随文案质检下线移除 |
+| [op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh) | 23,877 | 上面那套规则的中文表述与例子 | 曾落地 rd-copy，2.0 随文案质检下线移除 |
 | [Aider-AI/aider](https://github.com/Aider-AI/aider) | 50,276 | repo map：先给压缩后的仓库结构，再按需读行段；预算不够就截断并说明 | `scripts/repo-map.mjs`（#12） |
 | [gitleaks/gitleaks](https://github.com/gitleaks/gitleaks) | 31,376 | 密钥扫描的规则组织方式（按厂商前缀、私钥块、高熵串）与打码输出 | `scripts/secret-scan.mjs`（#13） |
 | [conventional-changelog/commitlint](https://github.com/conventional-changelog/commitlint) | 18,854 | 提交信息校验：类型白名单、header 长度、空行、脚注 | `scripts/commit-msg.mjs`（#13） |

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 一个入口跑完全部自检：八道门禁 + 五个专项审查。
+ * 一个入口跑完全部自检：五道门禁 + 四个专项审查。
  *
  * 以前交付前要手敲七八条命令，漏跑一条没人知道；
  * 这里把清单固化下来，逐项计时，最后给一行结论。
@@ -16,7 +16,6 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)))
 export const CHECKS = [
   { name: '工具清单', script: 'scripts/tool-inventory.mjs', args: ['--strict'] },
   { name: '技能版本', script: 'scripts/skill-version.mjs', args: [] },
-  { name: '宪章重叠', script: 'scripts/charter-overlap.mjs', args: ['--strict'] },
   { name: '引用完整', script: 'scripts/link-check.mjs', args: ['--strict'] },
   { name: 'git 网络', script: 'scripts/git-net-check.mjs', args: [] },
   { name: 'CI 覆盖', script: 'scripts/ci-parity.mjs', args: ['--strict'] },

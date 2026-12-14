@@ -68,15 +68,6 @@ test('技能里引用的 scripts/ 路径必须真实存在', () => {
   }
 })
 
-test('文案技能覆盖去 AI 味、AIGC 自检与降重三段', () => {
-  const copy = skills.find((entry) => entry.name === 'rd-copy')
-  assert.ok(copy, '缺少 rd-copy 技能')
-  const { text } = parse(copy.file)
-  for (const required of ['去 AI 味', 'AIGC 自检', '降重', 'aigc-check.mjs', '--min-score']) {
-    assert.ok(text.includes(required), `rd-copy 缺少 ${required}`)
-  }
-})
-
 test('沉淀与交接写清了时机：confluence 与报告经验行', () => {
   const charter = readFileSync(join(root, 'cordis.patch.yml'), 'utf8')
   assert.match(charter, /confluence_board/u, '跨会话交接要写看板')

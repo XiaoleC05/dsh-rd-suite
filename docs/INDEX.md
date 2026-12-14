@@ -39,7 +39,6 @@
 
 | 技能 | 参考文件 |
 |---|---|
-| rd-copy | before-after.md（文案对照）、release-notes.md（发布说明模板） |
 | rd-ecosystem | candidates.md（能力候选）、run-code-examples.md（批量调用示例）、subagent-templates.md（子代理简报） |
 | rd-retro | kpi.md（指标口径）、pitfall-template.md（踩坑五段） |
 | rd-spec | spec.md / plan.md / tasks.md（规格三件套模板） |

@@ -28,7 +28,7 @@ function charter() {
 
 const text = charter()
 
-test('十节标题齐全', () => {
+test('八节标题齐全', () => {
   for (const heading of [
     '# 1 优先级',
     '# 2 分级',
@@ -38,7 +38,6 @@ test('十节标题齐全', () => {
     '# 6 交付报告',
     '# 7 已装能力',
     '# 8 安全红线',
-    '# 9 输出风格',
   ]) {
     assert.ok(text.includes(heading), `宪章缺少 ${heading}`)
   }
@@ -80,17 +79,6 @@ test('体积只记录、不设硬上限', () => {
   assert.ok(text.length > 2000, `宪章只有 ${text.length} 字符，疑似内容丢失`)
   assert.ok(text.length <= 12000, `宪章 ${text.length} 字符，已超过 12000：把细节下沉到技能`)
   console.log(`宪章当前 ${text.length} 字符`)
-})
-
-test('输出风格段写清判定、阈值与复查脚本', () => {
-  for (const kind of ['套话', '术语', '段落雷同', '近似段落'])
-    assert.ok(text.includes(kind), `风格段缺少「${kind}」`)
-  assert.match(text, /style-gate\.js/u, '要指出判定实现')
-  assert.match(text, /checkStyle/u, '要写清入口函数')
-  assert.match(text, /80 分/u, '要写清阈值')
-  for (const command of ['dup-check', 'near-dup', 'code-dup'])
-    assert.ok(text.includes(command), `缺少复查脚本 ${command}`)
-  assert.match(text, /代码格式不由本模式负责/u, '要写明格式交给项目自己的工具')
 })
 
 /**

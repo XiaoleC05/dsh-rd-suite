@@ -96,5 +96,5 @@ test('每个 .mjs 都能通过语法检查', () => {
 
 test('脚本数量与目录实况一致（防止白名单式硬编码）', () => {
   const onDisk = walk('scripts').filter((path) => path.endsWith('.mjs')).length
-  assert.ok(onDisk >= 33, `脚本只有 ${onDisk} 个，少了说明有文件未被枚举`)
+  assert.ok(onDisk >= 30, `脚本只有 ${onDisk} 个，少了说明有文件未被枚举`)
 })

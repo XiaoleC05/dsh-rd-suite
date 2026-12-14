@@ -2,6 +2,7 @@
  * 技能版本的验证：语义化版本、表与实况一致、升级逻辑。
  */
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
 import {
@@ -37,11 +38,11 @@ test('真实仓库：每个技能都有合法版本', () => {
   assert.deepEqual(versions, [...versions].sort(), '按技能名排序，便于比对')
 })
 
-test('rd-copy 本轮改过内容，版本高于初始值', () => {
+test('版本表文件与技能 frontmatter 一致', () => {
   const rows = collectVersions()
-  const copy = rows.find((row) => row.name === 'rd-copy')
-  assert.ok(copy !== undefined)
-  assert.equal(copy.version, '1.1.0', '改过正文与新增对照库，应当升 minor')
+  const file = readFileSync(new URL('../docs/SKILL-VERSIONS.md', import.meta.url), 'utf8')
+  for (const row of rows)
+    assert.ok(file.includes(`| ${row.name} | ${row.version} |`), `版本表缺 ${row.name}`)
 })
 
 test('版本表渲染包含表头与每个技能一行', () => {

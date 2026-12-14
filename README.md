@@ -2,7 +2,7 @@
 
 DeepSeek Harness 的研发模式：一个插件，把「分级 → 侦察 → 实现 → 验证 → 独立验收 → 交付」固化成流程，并接上 GitHub Issue 优先流程。
 
-装上它，你在 DSH 里多一个可选的 Agent 预设（研发模式），以及 1 个工具、13 个技能和侧栏入口。
+装上它，你在 DSH 里多一个可选的 Agent 预设（研发模式），以及 1 个工具、12 个技能和侧栏入口。
 
 ## 它解决什么
 
@@ -41,7 +41,7 @@ plugin_manager install_bundle target=link:D:\path\dsh-rd-suite
 |---|---|---|
 | 研发模式预设 | Agent 预设 | 分级、流水线、关卡、报告模板都在预设的提示词里 |
 | GitHub 流程 | `github_workflow` 工具 | 预检 → 建单 → 分支 → 提交 → PR → 合并 → 关单 |
-| 13 个技能 | 按需加载 | 规格、计划、隔离工作区、调试、测试、数据、Web、AI、降重、自检、复盘、生态 |
+| 12 个技能 | 按需加载 | 规格、计划、隔离工作区、调试、测试、数据、Web、AI、自检、复盘、生态 |
 | 侧栏面板 | rd-hub | 概览、模式说明 |
 | 文档检索 | context7 MCP | 查库文档；未连不影响其它能力 |
 
@@ -64,7 +64,6 @@ L2 以上会自动走 Issue 优先流程：一个模块一个 Issue，一次原�
 | 配置 | 默认 | 作用 |
 |---|---|---|
 | `githubIssueFirstWorkflow` | `false` | 兼容旧预设的开关，新模式恒为开启 |
-| 风格判定 | 库函数 | `lib/style-gate.js` 的 `checkStyle` 给交付前的文本打分，不拦截生成 |
 
 ## 故障排查
 
@@ -84,13 +83,11 @@ L2 以上会自动走 Issue 优先流程：一个模块一个 Issue，一次原�
 | `client-sources/hub-rd.js` | 研发工作台入口页（唯一侧栏图标 + 概览） |
 | `client-sources/code-pipeline.js` · `github.js` · `cards.js` | 代码修正已无界面（只剩注入占位）、GitHub 设置行、模式卡片增强（`cards.js` 由 `scripts/vendor-cards.mjs` 生成） |
 | `client.js` | 合并后的浏览器模块（`node scripts/build-client.mjs` 生成，勿手改） |
-| `skills/` | 预设按包名解析到的 rd-* 技能目录（含 rd-copy：文案去 AI 味、AIGC 自检、降重） |
+| `skills/` | 预设按包名解析到的 rd-* 技能目录 |
 | `test/` | 入口页、代码审计、技能规范与 AIGC 检查脚本的校验（`node --test`） |
-| `scripts/aigc-check.mjs` | 文案 AIGC 自检：套话、连接词、模板开头、重复片段与句长分布，0–100 分 |
 | `scripts/push-via-api.mjs` | `git push` 被链路掐断时的回退：校验快进后用 Git Data API 推送并提示对齐 |
 | `scripts/smoke-install.mjs` | 按 files[] 装出最小副本并试加载，验证工具与路由都注册上 |
 | `scripts/verify-package.mjs` | 打包校验：files 覆盖、技能 frontmatter、成员目录、client.js 新鲜度 |
-| `scripts/dup-check.mjs` | 跨文件重复段落检测（降重的另一半） |
 | `scripts/flow-drill.mjs` | 全流程演练：假 git/gh 跑通建单、分支、PR、合并、关闭七步 |
 | `scripts/doc-cmd-check.mjs` | 校验文档里的示例命令：脚本存在、参数有出处 |
 | `scripts/board.mjs` | 刷新 README 里的进度块（标记之间替换，幂等） |
@@ -100,10 +97,9 @@ L2 以上会自动走 Issue 优先流程：一个模块一个 Issue，一次原�
 | `icon.svg` | 插件图标源文件（面板内用的是内联 SVG，同一套线条） |
 | `LICENSE` | MIT 许可证，npm 发布必需 |
 | `docs/INDEX.md` | 文档索引：每份文档一句话说明 |
-| `docs/REGISTRY.md` · `docs/OVERFLOW.md` · `docs/SKILL-VERSIONS.md` · `docs/glossary.json` | 术语表、超限说明与技能版本对账表 |
+| `docs/REGISTRY.md` · `docs/OVERFLOW.md` · `docs/SKILL-VERSIONS.md` | 能力登记簿、超限说明与技能版本对账表 |
 | `README.md` | 本文件：安装、结构、能力与门禁 |
 | `docs/` | 开发者文档：`DESIGN.md`、`DETAIL.md`、`CHANGELOG.md`、`ITERATION.md`、`ITERATIONS.md`、`CHECKLIST.md`（**不随 npm 包分发**） |
-| `scripts/charter-overlap.mjs` | 宪章与技能的行文重叠检查（12 字以上成句重复） |
 | `scripts/ci-parity.mjs` | CI 覆盖度：workflow 是否跑构建 / 测试 / 全量门禁 |
 | `scripts/claim-audit.mjs` | 无证据断言审查：结论句必须邻近有证据 |
 | `scripts/git-net-check.mjs` | git 凭据与网络自检（凭据助手 / 代理 / TLS 后端） |
@@ -118,9 +114,8 @@ L2 以上会自动走 Issue 优先流程：一个模块一个 Issue，一次原�
 | `scripts/round-report.mjs` | 单轮评估报告：证据四段（做了什么 / 验证数据 / 判据 / 结论） |
 | `scripts/ledger.mjs` | 账本维护：`--list` 查状态、`--mark` 改状态、`--append-round` 追加轮次 |
 | `scripts/resume.mjs` | 中断恢复摘要：已做轮次、漏记检测、下一条待做 |
-| `scripts/preflight.mjs` | 交付门禁：文档分数、重复、术语、打包、冒烟、流程演练六合一 |
-| `scripts/term-check.mjs` | 术语一致性：按 docs/glossary.json 查同义词变体 |
-| `scripts/health.mjs` | 横向体检：宪章体积、技能、测试、文档分数、打包缺口、术语漂移六项 |
+| `scripts/preflight.mjs` | 交付门禁：打包、冒烟、流程演练、文档示例、CI 覆盖五合一 |
+| `scripts/health.mjs` | 横向体检：宪章体积、技能、测试、打包缺口四项 |
 | `scripts/repo-map.mjs` | 仓库地图：文件 + 顶层符号 + 行数，按字符预算输出，给侦察用的骨架 |
 | `scripts/secret-scan.mjs` | 提交前密钥扫描：厂商前缀、私钥块、键名 + 高熵值，命中打码输出 |
 | `scripts/commit-msg.mjs` | 提交信息校验：类型白名单、header 70+、footnote，并推导 semver 与 CHANGELOG 条目 |
@@ -129,11 +124,8 @@ L2 以上会自动走 Issue 优先流程：一个模块一个 Issue，一次原�
 | `cordis.patch.yml` | 上面 3 行的完整声明，头部有相对官方 `ptc` 预设的差异表 |
 | `docs/` | 同上：设计、明细与变更记录，仓库内保留、发布时排除 |
 
-| `scripts/rd-doctor.mjs` | 七项自检合一个入口：工具清单 / 技能版本 / 宪章重叠 / 引用完整 / git 网络 / CI 覆盖 / 交付门禁 |
+| `scripts/rd-doctor.mjs` | 六项自检合一个入口：工具清单 / 技能版本 / 引用完整 / git 网络 / CI 覆盖 / 交付门禁 |
 | `scripts/perf-budget.mjs` | 给自检入口与全量测试设耗时预算，专抓「悄悄慢一个数量级」 |
-| `lib/doc-set.js` | 降重检查共用的默认文档集（README + docs + 技能正文） |
-| `scripts/code-dup.mjs` | 源码重复检测（jscpd 包装，重复行占比超 3% 报错） |
-| `scripts/near-dup.mjs` | 近似重复检测（SimHash 预筛 + bigram Jaccard，抓机械改写） |
 
 ## 依赖与联网
 
@@ -143,7 +135,6 @@ L2 以上会自动走 Issue 优先流程：一个模块一个 Issue，一次原�
 |---|---|---|---|
 | 面板、技能、状态路由 | 不要 | 不要 | 纯本地文件与浏览器模块 |
 | GitHub 流程 | 要 | 要 `gh` CLI | 无网络或未登录时 precheck 会失败，此时只做本地改动 |
-| 源码重复检测 `code-dup` | 首次要 | 走 npx 拉 jscpd | 拉过一次后有缓存；无缓存时该检查跳过并写明 |
 | context7 文档检索 | 要 | MCP 连接 | 未连时不影响其它能力 |
 
 引入新依赖的门槛写在 [docs/REFERENCES.md](docs/REFERENCES.md) 的判断标准里：说清装什么、解决什么、缺失时降级成什么。

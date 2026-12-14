@@ -51,7 +51,6 @@ test('运行时脚本都在打包清单里', () => {
     'repo-map.mjs',
     'secret-scan.mjs',
     'commit-msg.mjs',
-    'aigc-check.mjs',
     'build-client.mjs',
   ]) {
     assert.ok(covered(`scripts/${script}`), `files[] 未覆盖 scripts/${script}`)
