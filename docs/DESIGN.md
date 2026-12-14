@@ -45,7 +45,7 @@ dsh-rd-suite bundle
                    委派：subagent / subagent_fork / review_agent（同一 rd 预设）
   skills/          rd-spec · rd-code-standards · rd-testing · rd-web
                    rd-data · rd-ai · rd-ecosystem · rd-selftest（按需加载）
-  client-sources/  入口页 · 代码修正面板 · GitHub 设置行 · 模式卡片
+  client-sources/  工作台入口页 · 模式卡片 · code-pipeline 占位
 ```
 
 运行时数据流：用户任务 → 分级 → 规格卡 → 计划 → 实现 → 验证 → （独立验收）→ 交付报告。

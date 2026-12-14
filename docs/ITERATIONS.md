@@ -291,3 +291,15 @@
 - 100 条 Issue 全部按 Conventional Commits 关闭，可逐条追溯。
 | 全面检查 | #116 | hygiene | 加 .gitattributes、4 个文件换行归一、三个脚本默认全仓；4 例测试 |
 | 降重接入 | #119 | dedup-pipeline | jscpd 源码重复（0.7%→0.5%）+ SimHash 近似重复；抽 lib/doc-set.js 消重复；14 例测试 |
+
+## 2.0 重构（2026-12-15，direct 策略：main 无保护，逐模块原子提交）
+
+| 轮次 | Issue | 模块 | 结论 |
+|---|---|---|---|
+| 第 101 轮 | #151 | adapt | 0.2.3 适配（document 改名/PTC 禁用/engines）+ 死依赖死脚本清理；528 例 |
+| 第 102 轮 | #152 | memory-removal | 长期记忆整体下线；修复 status 路由信任闸门传参错误；456 例 |
+| 第 103 轮 | #153 | quality-removal | 文案与查重质检下线；门禁 8→5、doctor 7→6、health 6→4；389 例 |
+| 第 104 轮 | #154 | skills-merge | 技能 13→8；三个候选技能接入参考；复盘进化弃用；389 例 |
+| 第 105 轮 | #155 | panel-rebuild | 面板按控制台六维度重建（横幅/KPI/轮询/容错/折叠）；390 例 |
+| 第 106 轮 | #156 | ecosystem-wiring | playwright / codebase-memory MCP 布线 + 实验插件启用指引；393 例 |
+| 第 107 轮 | #157 | docs-2.0 | README 七维度重写 + CONTRIBUTING + 2.0.0 发版准备；387 例 |

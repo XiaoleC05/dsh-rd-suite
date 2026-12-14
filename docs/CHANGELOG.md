@@ -4,9 +4,39 @@
 
 ## 索引
 
+- 2.x：能力收敛与面板重建（记忆/文案质检下线、技能合并、控制台化面板、候选接入）
 - 1.x：发布准备与能力下线（代码修正下线、风格门禁、npm 分发）
 
 ## 明细
+
+## 2.0.0 — 2026-12-15
+
+破坏性变更（major）：
+
+- 删除长期记忆：memory/ 成员、memory_* 六工具、记忆路由、记忆库页签、memory-recall 脚本、
+  dsh-home 库与相关测试全部移除；宪章 S8 改为 confluence 交接与报告经验行。
+- 删除文案与查重质检：aigc-check / dup-check / near-dup / code-dup / term-check / charter-overlap
+  脚本、style-gate / doc-set 库、glossary 词表、rd-copy 技能移除；宪章删 §9 输出风格段；
+  交付门禁 8 → 5 道，rd-doctor 7 → 6 项，health 6 → 4 项指标。
+- 技能 13 → 8：rd-plan / rd-worktree 并入 rd-spec，rd-debug 并入 rd-testing，rd-retro 删除
+  （复盘进化流程弃用，DESIGN 删 KPI 与进化数据流）。
+- 工具只剩 github_workflow（1 个），路由只剩 /dsh-code-pipeline/api/status（1 条）。
+
+新增与改进：
+
+- 面板按控制台六维度重建：仓库横幅（环境标识/连接状态/更新时间/手动刷新）、首屏 KPI 卡
+  （版本/轮次/调用与失败/最慢工具，语义色）、30 秒可见性感知轮询、错误翻译成原因与动作、
+  五组折叠明细、单卡错误边界；补齐命令面板与指标卡缺失样式。
+- 接入候选能力：Vercel React 性能规则（MIT）、verification-before-completion、design-taste
+  蒸馏进技能参考；playwright@0.0.87 / codebase-memory-mcp@0.13.0 MCP 行布线（默认禁用）；
+  README 给出实验插件与 crisp-quality-gate 启用命令。
+- 升级适配：dsh-tool-office → dsh-tool-document（0.2.3 改名）；engines.dsh >=0.2.3-alpha.1；
+  dsh-tools 升 0.2.3-alpha.4；PTC 执行器行禁用并注明宿主缺包；清理死依赖（cosmokit /
+  biome / wasm-fmt）、死脚本（audit-changed / board）与 codeAudit 死钩子。
+- 修复根插件信任闸门传参错误（status 路由此前一律 403）。
+- README 按七维度重写（定位/徽章/快速开始/场景/配置/文档分层/贡献与路线图/协议致谢）；
+  新增 CONTRIBUTING.md；文档全面对账。
+- 用例 387；门禁五项全过；rd-doctor 六项全过。
 
 ## 1.6.0 — 2026-11-30
 
