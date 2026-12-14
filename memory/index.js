@@ -1,17 +1,17 @@
 /**
  * 长期记忆：技术模板、踩坑、bug 修复方案、策略模式。
  *
- * 模型通过 `memory_save` 写入、`memory_list` 浏览；文件存在 ~/.dsh/rd-suite/memory.json，
- * 与仓库无关，所以换项目也能复用。侧栏面板读同一个文件（见 client-sources/hub-rd.js）。
+ * 模型通过 `memory_save` 写入、`memory_list` 浏览；默认文件在 <DSH_HOME>/rd-suite/memory.json
+ *（未设置 DSH_HOME 时回退 ~/.dsh/rd-suite/memory.json），与仓库无关，换项目也能复用。
+ * 侧栏面板读同一个文件（见 client-sources/hub-rd.js）。
  */
 
 import { readFileSync, writeFileSync as writeFile } from 'node:fs'
-import { homedir } from 'node:os'
-import { join } from 'node:path'
 
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import z from '@deepseek-ai/schemastery'
 
+import { rdSuiteDirectory } from '../lib/dsh-home.js'
 import { mergeDocuments } from './lib/merge.js'
 import { registerMemoryRoutes } from './lib/routes.js'
 import { findEntry, recordHits, searchEntries } from './lib/search.js'
@@ -71,7 +71,7 @@ export function apply(ctx, config) {
   const directory =
     typeof config?.directory === 'string' && config.directory !== ''
       ? config.directory
-      : join(homedir(), '.dsh', 'rd-suite')
+      : rdSuiteDirectory()
   const file = memoryFile(directory)
   const maxEntries = Number.isFinite(config?.maxEntries) ? config.maxEntries : 2000
 

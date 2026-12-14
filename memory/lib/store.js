@@ -7,6 +7,7 @@
 
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { rdSuiteDirectory } from '../../lib/dsh-home.js'
 
 /** 允许的记忆类型。 */
 export const MEMORY_TYPES = ['template', 'pitfall', 'fix', 'strategy']
@@ -250,12 +251,9 @@ export function evictEntries(document, maxEntries, now = new Date()) {
 
 /**
  * 记忆库文件路径。
- * @param {string} [directory] - 目录，默认 ~/.dsh/rd-suite
+ * @param {string} [directory] - 目录，默认 <DSH_HOME>/rd-suite（未设置时回退 ~/.dsh/rd-suite）
  * @returns {string} 文件绝对路径
  */
 export function memoryFile(directory) {
-  return join(
-    directory ?? join(process.env.USERPROFILE ?? process.env.HOME ?? '.', '.dsh', 'rd-suite'),
-    'memory.json',
-  )
+  return join(directory ?? rdSuiteDirectory(), 'memory.json')
 }

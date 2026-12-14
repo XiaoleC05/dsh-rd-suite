@@ -7,6 +7,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { join } from 'node:path'
+import { rdSuiteDirectory } from '../../lib/dsh-home.js'
 
 /** 最多保留多少条记录。 */
 export const HISTORY_LIMIT = 50
@@ -57,10 +58,20 @@ export function appendAuditRecord(file, entry) {
 }
 
 /**
- * 审计历史的默认路径：与记忆库同目录，换项目也能延续。
+ * 旧式用户目录下的审计历史路径，保留给显式传入 home 的调用方。
  * @param {string} home - 用户目录
  * @returns {string} 文件路径
  */
 export function auditHistoryFile(home) {
   return join(home, '.dsh', 'rd-suite', 'audit-history.json')
+}
+
+/**
+ * 当前运行实例的审计历史路径：与记忆库同目录，跟随 DSH_HOME。
+ * @param {object} [env] - 环境变量映射
+ * @param {() => string} [homeDir] - OS 用户目录，测试可注入
+ * @returns {string} 文件路径
+ */
+export function auditHistoryPath(env = process.env, homeDir) {
+  return join(rdSuiteDirectory(env, homeDir), 'audit-history.json')
 }

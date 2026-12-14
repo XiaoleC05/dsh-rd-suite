@@ -12,11 +12,10 @@
  * 我们只保留只读的 status 路由给概览页用。
  */
 import z from '@deepseek-ai/schemastery'
-import { homedir } from 'node:os'
 import * as github from './github/index.js'
 import * as memory from './memory/index.js'
 import { wrapToolForTiming } from './lib/tool-timing.js'
-import { auditHistoryFile } from './code-pipeline/lib/history.js'
+import { auditHistoryPath } from './code-pipeline/lib/history.js'
 import { collectStatus } from './code-pipeline/lib/status.js'
 import { collectRoots, pickHttpRoot } from './code-pipeline/lib/roots.js'
 import {
@@ -95,7 +94,7 @@ export function apply(ctx, config) {
           return jsonResponse({
             ok: true,
             root: picked.root,
-            ...collectStatus({ root: picked.root, historyFile: auditHistoryFile(homedir()) }),
+            ...collectStatus({ root: picked.root, historyFile: auditHistoryPath() }),
           })
         } catch (cause) {
           ctx.logger?.warn?.(
