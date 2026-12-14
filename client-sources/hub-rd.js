@@ -1,11 +1,15 @@
 /**
  * 研发工作台 — 唯一侧栏入口与主区页（合并客户端的一个 surface）。
  *
- * 页内结构：标签栏 + 概览。概览按「现在是什么 → 怎么开始 → 流水线与关卡 → 能力 → 与其他模式的
- * 区别」排列，最上面一条状态带给出模式的关键事实，差异对比收在折叠区里，不占首屏。
+ * 按控制面板六维度组织：
+ *   1 信息层级：仓库横幅 → 状态 KPI 卡 → 三步开始 → 流水线；低频明细全部收进折叠区。
+ *   2 操作安全：面板只读，唯一动作是刷新；写操作发生在会话与 GitHub 流程里。
+ *   3 数据流：30 秒轮询 /status，页面隐藏时暂停，回前台立即补一次；单卡错误边界 + 重试。
+ *   4 环境标识：横幅常驻当前仓库根，数据属于哪个工作区一眼可见（本地单用户，无租户）。
+ *   5 状态反馈：连接状态点（绿实时 / 黄陈旧 / 红不可达）+ 更新时间 + 可读错误原因与动作。
+ *   6 模块化：横幅 / KPI 卡 / 折叠区 / 耗时表 / 命令面板各是独立组件，数据契约是 /status 载荷。
  *
- * 成员页面只在首次打开对应标签时挂载，之后切换标签保留其展开、勾选与结果状态，
- * 不重复拉取工作区。
+ * 成员页面只在首次打开对应标签时挂载，之后切换标签保留其状态。
  */
 window.__ModuleLoader__.load({
   id: '@local/rd-hub',
@@ -17,6 +21,10 @@ window.__ModuleLoader__.load({
     const OVERVIEW = -1
     /** 流水线里属于关卡的两步：S5 验证、S6 独立验收。 */
     const GATE_STEPS = [5, 6]
+    /** 轮询间隔：状态数据变化慢，30 秒足够；页面隐藏时暂停。 */
+    const POLL_MS = 30000
+    /** 超过这个平均耗时的工具标黄，提醒用户它在拖慢会话。 */
+    const SLOW_MS = 2000
 
     const STRINGS = {
       zh: {
@@ -24,6 +32,20 @@ window.__ModuleLoader__.load({
         subtitle: '一个模式覆盖完整研发流程：分级 → 侦察 → 实现 → 验证 → 独立验收 → 交付',
         overviewTab: '概览',
         facts: ['原生工具调用（PTC 待宿主）', '压缩阈值约 199k', '两道关卡', '8 个按需技能'],
+        bannerRepo: '当前仓库：',
+        bannerNoRepo: '未识别到工作区：在会话里打开一个仓库后刷新',
+        bannerUpdated: '更新于 ',
+        bannerPoll: '每 30 秒自动刷新，页面隐藏时暂停',
+        bannerRefresh: '刷新',
+        connLive: '实时',
+        connStale: '陈旧：显示上次成功的数据',
+        connOffline: '不可达',
+        connLoading: '连接中',
+        loading: '正在读取状态：首次加载通常不到一秒',
+        errTrust: '信任闸门拒绝了请求（HTTP {code}）：从侧栏图标打开本面板，不要直接访问接口',
+        errService: '宿主 Connection 服务不可用（HTTP {code}）：检查 DSH 是否完整启动，然后重试',
+        errHttp: '状态接口返回 HTTP {code}：查看宿主日志后重试',
+        errNetwork: '状态路由不可达：检查 bundle 是否启用，然后重试',
         startTitle: '三步开始',
         // 成员项用「标题|说明」编码：locale 字典只存字符串，最长兼容、也便于逐条翻译。
         starts: [
@@ -41,7 +63,7 @@ window.__ModuleLoader__.load({
           'G1 每模块一个 Issue',
           'G2 分支 type/issue-slug',
           'G3 原子提交 Closes #N',
-          'G4 代码审计',
+          'G4 格式与静态检查',
           'G5 PR 与 squash 合并',
           'G6 关闭 Issue',
           'G7 发版',
@@ -57,6 +79,7 @@ window.__ModuleLoader__.load({
           'S8 沉淀',
         ],
         gateBadge: '关卡',
+        guardTitle: '分级与关卡',
         tierTitle: '任务分级',
         tiers: [
           'L0 问答：不改文件，直接回答',
@@ -69,24 +92,33 @@ window.__ModuleLoader__.load({
           'S5 验证：每条 AC 都要有本会话真实跑过的命令输出；没跑的写「未验证：原因」。',
           'S6 独立验收：review_agent 不带作者上下文、亲自重跑检查，先给 VERDICT 再列 BLOCKER / MAJOR / MINOR。',
         ],
+        timingTitle: '工具耗时',
+        timingHint: '本会话宿主侧记录的工具调用统计，按平均耗时排序；失败也计入。',
+        timingTool: '工具',
+        timingCalls: '调用',
+        timingMean: '平均 ms',
+        timingMax: '最大 ms',
+        timingFailures: '失败',
+        timingEmpty: '尚无调用记录：在研发模式里运行一次任务后再来看',
+        timingOffline: '状态路由未连接：检查 bundle 是否启用后重试',
         capTitle: '已装能力',
         caps: [
           '执行方式|当前原生工具调用；PTC 执行器待宿主提供后启用，可把多次调用合并成一个程序。',
-          '代码修正|写入即按项目规范格式化，模块关闭时再整体审计一次；全自动，不占页签。',
           'context7|直接检索库的最新官方文档，版本敏感的参数不凭记忆写。',
           'GitHub 流程|仓库有 GitHub 远程时按固定流程走：先建 Issue，再改代码，最后一个模块一次提交。',
           '定时任务|把巡检、回归、报表排成周期任务，不占当前会话。',
           '领域技能|rd-spec、rd-code-standards、rd-testing、rd-web、rd-data、rd-ai、rd-ecosystem、rd-selftest，按需加载。',
+          '只读面板|本面板只观测不写文件；改动发生在会话与 GitHub 流程里，高危动作在宪章红线内先征得同意。',
         ],
         diffTitle: '和其他模式的区别',
-        diffOpen: '收起',
-        diffClosed: '展开对比',
         diffs: [
           '标准模式：自由风格、按需用工具；研发模式固定一套流水线与验收段落。',
           '执行方式：当前原生工具调用；PTC 执行器待宿主提供后启用。研发模式在标准预设之上加了分级、关卡、独立验收与领域技能。',
           '极简模式：只保终端与图片；研发模式工具更全，但读、搜索与网页输出都有上限，也不挂 workflow。',
           '创造模式：改 DSH 自身；研发模式改项目代码。',
         ],
+        expand: '展开',
+        collapse: '收起',
         retry: '重新渲染',
         liveTitle: '当前状态',
         liveHint: '数字来自工作区的 package.json 与 docs/ITERATIONS.md；读不到就不显示。',
@@ -94,8 +126,9 @@ window.__ModuleLoader__.load({
         liveRounds: '已迭代轮次',
         liveLedger: '账本行数',
         liveChangelog: '最新变更',
-        liveAudit: '最近审计',
-
+        kpiCalls: '工具调用',
+        kpiFailures: '失败 {n} 次',
+        kpiSlowest: '最慢工具',
         emptyTabs: '成员页面未加载：检查 bundle 是否完整启用。',
         paletteOpen: '搜索与跳转（Ctrl+K）',
         paletteTitle: '搜索与跳转',
@@ -116,6 +149,20 @@ window.__ModuleLoader__.load({
           'Two gates',
           '8 on-demand skills',
         ],
+        bannerRepo: 'Repository: ',
+        bannerNoRepo: 'No workspace detected: open a repository in a session, then refresh',
+        bannerUpdated: 'Updated ',
+        bannerPoll: 'Auto-refresh every 30s, paused while the page is hidden',
+        bannerRefresh: 'Refresh',
+        connLive: 'Live',
+        connStale: 'Stale: showing the last successful data',
+        connOffline: 'Unreachable',
+        connLoading: 'Connecting',
+        loading: 'Reading state: the first load usually takes under a second',
+        errTrust: 'The trust fence rejected the request (HTTP {code}): open this panel from the sidebar icon, not the raw endpoint',
+        errService: 'The host Connection service is unavailable (HTTP {code}): check that DSH started fully, then retry',
+        errHttp: 'The status endpoint returned HTTP {code}: check the host log, then retry',
+        errNetwork: 'The status route is unreachable: check that the bundle is enabled, then retry',
         startTitle: 'Three steps',
         starts: [
           'New session|Pick "R&D mode" and set the working directory to the repository you will change.',
@@ -133,7 +180,7 @@ window.__ModuleLoader__.load({
           'G1 one issue per module',
           'G2 branch type/issue-slug',
           'G3 atomic commit Closes #N',
-          'G4 code audit',
+          'G4 format and static checks',
           'G5 pull request, squash merge',
           'G6 close the issue',
           'G7 release',
@@ -149,6 +196,7 @@ window.__ModuleLoader__.load({
           'S8 capture',
         ],
         gateBadge: 'gate',
+        guardTitle: 'Tiers and gates',
         tierTitle: 'Task tiers',
         tiers: [
           'L0 question: no file changes, answer directly',
@@ -161,24 +209,33 @@ window.__ModuleLoader__.load({
           'S5 verification: every AC needs command output produced in this session; otherwise write "unverified: reason".',
           'S6 independent review: review_agent works without author context, reruns the checks, and reports a VERDICT with BLOCKER / MAJOR / MINOR.',
         ],
+        timingTitle: 'Tool timing',
+        timingHint: 'Host-side call statistics for this session, sorted by mean duration; failures count too.',
+        timingTool: 'Tool',
+        timingCalls: 'Calls',
+        timingMean: 'Mean ms',
+        timingMax: 'Max ms',
+        timingFailures: 'Failures',
+        timingEmpty: 'No calls yet: run a task in R&D mode, then check back',
+        timingOffline: 'The status route is not connected: check that the bundle is enabled, then retry',
         capTitle: 'Installed capabilities',
         caps: [
           'Execution|Native tool calls today; the PTC executor arrives with a future host and can fold calls into one program.',
-          'Code fixes|Files are formatted on write and audited once when a module closes; fully automatic, no tab needed.',
           'context7|Reads the latest official documentation for a library instead of relying on memory.',
           'GitHub workflow|With a GitHub remote the flow is fixed: issue first, then the edit, then one commit per module.',
           'Scheduled tasks|Run recurring checks, regressions, or reports without occupying this session.',
           'Domain skills|rd-spec, rd-code-standards, rd-testing, rd-web, rd-data, rd-ai, rd-ecosystem, rd-selftest, loaded on demand.',
+          'Read-only panel|This panel observes and never writes files; changes happen in the session and the GitHub flow, and risky actions ask first.',
         ],
         diffTitle: 'Differences from other modes',
-        diffOpen: 'Show less',
-        diffClosed: 'Compare',
         diffs: [
           'Standard mode: free-form, tools on demand; R&D mode enforces a pipeline and an acceptance section.',
           'Execution: native tool calls today; PTC arrives with a future host. R&D mode adds tiers, gates, independent review, and domain skills on top of Standard.',
           'Minimal mode keeps only terminal and images; R&D mode keeps more tools but caps reads, searches, and web output, and mounts no workflow.',
           'Creator mode changes DSH itself; R&D mode changes project code.',
         ],
+        expand: 'Expand',
+        collapse: 'Collapse',
         retry: 'Render again',
         liveTitle: 'Current state',
         liveHint: 'Read from the workspace package.json and docs/ITERATIONS.md; hidden when unavailable.',
@@ -186,10 +243,11 @@ window.__ModuleLoader__.load({
         liveRounds: 'Iterations done',
         liveLedger: 'Ledger rows',
         liveChangelog: 'Latest change',
-        liveAudit: 'Recent audit',
-
+        kpiCalls: 'Tool calls',
+        kpiFailures: '{n} failed',
+        kpiSlowest: 'Slowest tool',
         emptyTabs:
-          'Member pages did not load: the code-fixes panel is unavailable. Check that the bundle is fully enabled.',
+          'Member pages did not load: check that the bundle is fully enabled.',
         paletteOpen: 'Search and jump (Ctrl+K)',
         paletteTitle: 'Search and jump',
         palettePlaceholder: 'Type a tab or capability name',
@@ -201,6 +259,7 @@ window.__ModuleLoader__.load({
     }
 
     // 一个刻度：字号 21 / 14 / 13 / 12，间距 24 / 16 / 12 / 8。
+    // 语义色只用于状态：绿正常 / 黄警告 / 红阻断，装饰不抢状态。
     const ui = {
       page: {
         display: 'flex',
@@ -391,6 +450,162 @@ window.__ModuleLoader__.load({
         cursor: 'pointer',
         textDecoration: 'underline',
       },
+      banner: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 12,
+        flexWrap: 'wrap',
+        padding: '8px 12px',
+        borderRadius: 10,
+        border: '0.5px solid var(--dsw-alias-border-l2)',
+        background: 'var(--dsw-alias-bg-layer1, transparent)',
+      },
+      repoChip: {
+        fontSize: 12,
+        lineHeight: '18px',
+        fontWeight: 600,
+        color: 'var(--dsw-alias-label-primary)',
+        maxWidth: '100%',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
+      },
+      connWrap: { display: 'flex', alignItems: 'center', gap: 6 },
+      dot: { width: 8, height: 8, borderRadius: 999, flex: 'none' },
+      dotOk: { background: 'var(--dsw-alias-success, #3a7d44)' },
+      dotWarn: { background: 'var(--dsw-alias-warning, #b58900)' },
+      dotErr: { background: 'var(--dsw-alias-danger, #c0392b)' },
+      dotIdle: { background: 'var(--dsw-alias-label-secondary)' },
+      refreshButton: {
+        font: 'inherit',
+        fontSize: 12,
+        lineHeight: '18px',
+        padding: '4px 12px',
+        borderRadius: 8,
+        border: '0.5px solid var(--dsw-alias-border-l2)',
+        background: 'transparent',
+        color: 'var(--dsw-alias-label-primary)',
+        cursor: 'pointer',
+        marginLeft: 'auto',
+      },
+      metrics: {
+        display: 'grid',
+        gap: 12,
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))',
+      },
+      metric: {
+        border: '0.5px solid var(--dsw-alias-border-l2)',
+        borderRadius: 10,
+        padding: '12px 14px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 2,
+        minWidth: 0,
+      },
+      metricValue: {
+        fontSize: 21,
+        lineHeight: '28px',
+        fontWeight: 600,
+        color: 'var(--dsw-alias-label-primary)',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
+      },
+      toneWarn: { color: 'var(--dsw-alias-warning, #b58900)' },
+      toneErr: { color: 'var(--dsw-alias-danger, #c0392b)' },
+      panelError: {
+        border: '0.5px solid var(--dsw-alias-danger, #c0392b)',
+        borderRadius: 10,
+        padding: '12px 14px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 6,
+      },
+      table: { width: '100%', borderCollapse: 'collapse', fontSize: 13, lineHeight: '20px' },
+      th: {
+        textAlign: 'left',
+        fontWeight: 600,
+        color: 'var(--dsw-alias-label-primary)',
+        padding: '6px 10px',
+        borderBottom: '1px solid var(--dsw-alias-border-l1)',
+        whiteSpace: 'nowrap',
+      },
+      td: {
+        padding: '6px 10px',
+        borderBottom: '0.5px solid var(--dsw-alias-border-l2)',
+        color: 'var(--dsw-alias-label-secondary)',
+        whiteSpace: 'nowrap',
+      },
+      paletteTrigger: {
+        font: 'inherit',
+        fontSize: 12,
+        lineHeight: '18px',
+        padding: '4px 10px',
+        borderRadius: 8,
+        border: '0.5px solid var(--dsw-alias-border-l2)',
+        background: 'transparent',
+        color: 'var(--dsw-alias-label-secondary)',
+        cursor: 'pointer',
+        marginLeft: 'auto',
+      },
+      paletteBackdrop: {
+        position: 'fixed',
+        inset: 0,
+        background: 'rgba(0, 0, 0, 0.35)',
+        display: 'flex',
+        alignItems: 'flex-start',
+        justifyContent: 'center',
+        padding: '12vh 16px 16px',
+        zIndex: 60,
+      },
+      palette: {
+        width: 'min(560px, 100%)',
+        maxHeight: '70vh',
+        overflow: 'auto',
+        background: 'var(--dsw-alias-bg-base)',
+        border: '0.5px solid var(--dsw-alias-border-l1)',
+        borderRadius: 12,
+        padding: 14,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 10,
+      },
+      paletteInput: {
+        font: 'inherit',
+        fontSize: 13,
+        lineHeight: '20px',
+        padding: '8px 10px',
+        borderRadius: 8,
+        border: '0.5px solid var(--dsw-alias-border-l2)',
+        background: 'transparent',
+        color: 'var(--dsw-alias-label-primary)',
+        width: '100%',
+      },
+      paletteList: {
+        margin: 0,
+        padding: 0,
+        listStyle: 'none',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 2,
+      },
+      paletteItem: {
+        display: 'flex',
+        alignItems: 'baseline',
+        gap: 8,
+        padding: '7px 10px',
+        borderRadius: 8,
+        cursor: 'pointer',
+        color: 'var(--dsw-alias-label-secondary)',
+        fontSize: 13,
+        lineHeight: '20px',
+      },
+      paletteItemActive: {
+        background: 'var(--dsw-alias-bg-layer2, rgba(127, 127, 127, 0.12))',
+        color: 'var(--dsw-alias-label-primary)',
+      },
+      meta: { fontSize: 11, lineHeight: '16px', color: 'var(--dsw-alias-label-secondary)', flex: 'none' },
+      itemTitle: { fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
     }
 
     /** Locale values may be missing; every list renderer goes through this. */
@@ -407,6 +622,37 @@ window.__ModuleLoader__.load({
         : { code: '', name: label }
     }
 
+    /** "标题|说明" → [标题, 说明]。成员项在字典里是字符串，渲染时才拆开。 */
+    function pair(text) {
+      const value = String(text)
+      const cut = value.indexOf('|')
+      return cut < 0 ? [value, ''] : [value.slice(0, cut), value.slice(cut + 1)]
+    }
+
+    /** 占位符替换：字典里写 {n} / {code}，渲染时填值。 */
+    function fill(text, values) {
+      return String(text).replace(/\{(\w+)\}/gu, (whole, key) =>
+        values[key] === undefined ? whole : String(values[key]),
+      )
+    }
+
+    /** HH:MM:SS，不依赖 locale，测试环境也可读。 */
+    function clockTime(ts) {
+      return new Date(ts).toTimeString().slice(0, 8)
+    }
+
+    /**
+     * 把失败翻译成「原因 + 下一步」。HTTP 码保留在文案里，方便对照宿主日志。
+     * @param {number | null} httpStatus - 响应码；null 表示网络层失败
+     * @returns {{ key: string, values: object }} 字典键与占位值
+     */
+    function describeFeedError(httpStatus) {
+      if (httpStatus === 401 || httpStatus === 403) return { key: 'errTrust', values: { code: httpStatus } }
+      if (httpStatus === 503) return { key: 'errService', values: { code: httpStatus } }
+      if (typeof httpStatus === 'number') return { key: 'errHttp', values: { code: httpStatus } }
+      return { key: 'errNetwork', values: {} }
+    }
+
     function Section({ title, hint, children }) {
       return h(
         'section',
@@ -418,6 +664,31 @@ window.__ModuleLoader__.load({
           hint ? h('p', { style: ui.hint }, hint) : null,
         ),
         children,
+      )
+    }
+
+    /** 渐进式披露：低频明细收进折叠区，标题常驻，展开状态由页面统一管理。 */
+    function Collapsible({ title, hint, open, onToggle, t, children }) {
+      return h(
+        'section',
+        { style: ui.section },
+        h(
+          'div',
+          { style: ui.sectionHead },
+          h('h2', { style: ui.h2 }, title),
+          hint ? h('p', { style: ui.hint }, hint) : null,
+          h(
+            'button',
+            {
+              type: 'button',
+              style: ui.linkButton,
+              'aria-expanded': open,
+              onClick: onToggle,
+            },
+            open ? t('collapse') : t('expand'),
+          ),
+        ),
+        open ? children : null,
       )
     }
 
@@ -451,7 +722,6 @@ window.__ModuleLoader__.load({
         }),
       )
     }
-
 
     /**
      * 面板错误边界：一个面板渲染失败只影响它自己。
@@ -490,20 +760,117 @@ window.__ModuleLoader__.load({
         }
       : ({ children }) => children
 
-    /** "标题|说明" → [标题, 说明]。成员项在字典里是字符串，渲染时才拆开。 */
-    function pair(text) {
-      const value = String(text)
-      const cut = value.indexOf('|')
-      return cut < 0 ? [value, ''] : [value.slice(0, cut), value.slice(cut + 1)]
+    /**
+     * 仓库横幅：环境标识 + 连接状态 + 数据新鲜度 + 手动刷新。
+     * 本地单用户工具没有租户切换；横幅回答的是「这些数字属于哪个仓库、是不是新的」。
+     */
+    function RepoBanner({ t, feed, status, onRefresh }) {
+      const repo = typeof status?.root === 'string' && status.root !== '' ? status.root : null
+      const conn =
+        feed.state === 'live'
+          ? { key: 'connLive', tone: ui.dotOk }
+          : feed.state === 'stale'
+            ? { key: 'connStale', tone: ui.dotWarn }
+            : feed.state === 'loading'
+              ? { key: 'connLoading', tone: ui.dotIdle }
+              : { key: 'connOffline', tone: ui.dotErr }
+      return h(
+        'div',
+        { style: ui.banner },
+        h(
+          'span',
+          { style: ui.repoChip, title: repo ?? undefined },
+          repo ? t('bannerRepo') + repo : t('bannerNoRepo'),
+        ),
+        h(
+          'span',
+          { style: ui.connWrap },
+          h('span', { style: { ...ui.dot, ...conn.tone }, 'aria-hidden': true }),
+          h('span', { style: ui.hint, role: 'status' }, t(conn.key)),
+        ),
+        feed.updatedAt === null
+          ? null
+          : h('span', { style: ui.hint }, t('bannerUpdated') + clockTime(feed.updatedAt)),
+        h('span', { style: ui.hint }, t('bannerPoll')),
+        h('button', { type: 'button', style: ui.refreshButton, onClick: onRefresh }, t('bannerRefresh')),
+      )
     }
 
-    function Overview({ t, hasTabs, status }) {
-      // 概览的数据来自 /dsh-code-pipeline/api/status；拿不到就退回静态文案，不显示错误。
+    /**
+     * 单个 KPI 卡：一个大数字加一行标签，可带副标签与语义色。
+     * @param {{ label: string; value: string; sub?: string; tone?: object }} props - 文案与值
+     */
+    function Metric({ label, value, sub, tone }) {
+      return h(
+        'div',
+        { style: ui.metric },
+        h('span', { style: tone === undefined ? ui.metricValue : { ...ui.metricValue, ...tone } }, value),
+        h('span', { style: ui.hint }, label),
+        sub === undefined ? null : h('span', { style: ui.hint }, sub),
+      )
+    }
+
+    /** 工具耗时表：观测数据，只读；失败列标黄提醒。 */
+    function TimingTable({ t, rows }) {
+      return h(
+        'table',
+        { style: ui.table },
+        h(
+          'thead',
+          null,
+          h(
+            'tr',
+            null,
+            ['timingTool', 'timingCalls', 'timingMean', 'timingMax', 'timingFailures'].map((key) =>
+              h('th', { key, scope: 'col', style: ui.th }, t(key)),
+            ),
+          ),
+        ),
+        h(
+          'tbody',
+          null,
+          asList(rows).map((row) =>
+            h(
+              'tr',
+              { key: String(row.tool) },
+              h('td', { style: ui.td }, String(row.tool)),
+              h('td', { style: ui.td }, String(row.calls)),
+              h('td', { style: row.meanMs > SLOW_MS ? { ...ui.td, ...ui.toneWarn } : ui.td }, String(row.meanMs)),
+              h('td', { style: ui.td }, String(row.maxMs)),
+              h(
+                'td',
+                { style: row.failures > 0 ? { ...ui.td, ...ui.toneWarn } : ui.td },
+                String(row.failures),
+              ),
+            ),
+          ),
+        ),
+      )
+    }
+
+    function Overview({ t, hasTabs, status, feed, onRefresh }) {
       const live = status ?? null
-      const [showDiff, setShowDiff] = React.useState(false)
+      const [open, setOpen] = React.useState({ gh: false, guard: false, timing: false, caps: false, diff: false })
+      const toggle = (key) => setOpen((previous) => ({ ...previous, [key]: !previous[key] }))
+      const timing = asList(live?.toolTiming)
+      const totalCalls = timing.reduce((sum, row) => sum + (Number(row.calls) || 0), 0)
+      const totalFailures = timing.reduce((sum, row) => sum + (Number(row.failures) || 0), 0)
+      const slowest = timing[0]
       return h(
         'div',
         { style: ui.overview },
+        h(RepoBanner, { t, feed, status: live, onRefresh }),
+        feed.state === 'loading'
+          ? h('p', { style: ui.hint, role: 'status' }, t('loading'))
+          : null,
+        feed.state === 'offline' || feed.state === 'stale'
+          ? h(
+              'div',
+              { style: ui.panelError, role: 'alert' },
+              h('p', { style: ui.body }, fill(t(feed.error.key), feed.error.values)),
+              h('button', { type: 'button', style: ui.linkButton, onClick: onRefresh }, t('bannerRefresh')),
+            )
+          : null,
         h(
           'ul',
           { style: ui.facts, 'aria-label': t('panelName') },
@@ -512,6 +879,41 @@ window.__ModuleLoader__.load({
           ),
         ),
         hasTabs ? null : h('p', { style: ui.hint, role: 'status' }, t('emptyTabs')),
+        live === null
+          ? null
+          : h(
+              Section,
+              { title: t('liveTitle'), hint: t('liveHint') },
+              h(
+                'div',
+                { style: ui.metrics },
+                h(Metric, {
+                  label: t('liveVersion'),
+                  value: String(live.version ?? '—'),
+                  sub:
+                    live.changelogVersion === undefined
+                      ? undefined
+                      : `${t('liveChangelog')} ${live.changelogVersion}`,
+                }),
+                h(Metric, {
+                  label: t('liveRounds'),
+                  value: live.rounds === undefined ? '—' : String(live.rounds.lastRound),
+                  sub: live.rounds === undefined ? undefined : `${t('liveLedger')} ${live.rounds.rows}`,
+                }),
+                h(Metric, {
+                  label: t('kpiCalls'),
+                  value: String(totalCalls),
+                  sub: fill(t('kpiFailures'), { n: totalFailures }),
+                  tone: totalFailures > 0 ? ui.toneWarn : undefined,
+                }),
+                h(Metric, {
+                  label: t('kpiSlowest'),
+                  value: slowest === undefined ? '—' : String(slowest.tool),
+                  sub: slowest === undefined ? undefined : `${slowest.meanMs} ms`,
+                  tone: slowest !== undefined && slowest.meanMs > SLOW_MS ? ui.toneWarn : undefined,
+                }),
+              ),
+            ),
         h(
           Section,
           { title: t('startTitle') },
@@ -540,46 +942,32 @@ window.__ModuleLoader__.load({
           h(Stepper, { flow: t('flow'), badge: t('gateBadge') }),
         ),
         h(
-          Section,
-          { title: t('ghTitle'), hint: t('ghHint') },
+          Collapsible,
+          { title: t('ghTitle'), hint: t('ghHint'), open: open.gh, onToggle: () => toggle('gh'), t },
           h(Stepper, { flow: t('ghSteps'), badge: t('gateBadge'), gates: [] }),
         ),
-        live === null
-          ? null
-          : h(
-              Section,
-              { title: t('liveTitle'), hint: t('liveHint') },
-              h(
-                'div',
-                { style: ui.metrics },
-                h(Metric, { label: t('liveVersion'), value: String(live.version ?? '—') }),
-                h(Metric, {
-                  label: t('liveRounds'),
-                  value: live.rounds === undefined ? '—' : String(live.rounds.lastRound),
-                }),
-                h(Metric, {
-                  label: t('liveLedger'),
-                  value: live.rounds === undefined ? '—' : String(live.rounds.rows),
-                }),
-                h(Metric, { label: t('liveChangelog'), value: String(live.changelogVersion ?? '—') }),
-                h(Metric, {
-                  label: t('liveAudit'),
-                  value:
-                    Array.isArray(live.auditHistory) && live.auditHistory.length > 0
-                      ? `${live.auditHistory[0].checked} 文件 / ${live.auditHistory[0].elapsedMs} ms`
-                      : '—',
-                }),
-              ),
-            ),
         h(
-          'div',
-          { style: ui.grid },
-          h(Card, { title: t('tierTitle') }, h(List, { items: t('tiers') })),
-          h(Card, { title: t('gateTitle') }, h(List, { items: t('gates') })),
+          Collapsible,
+          { title: t('guardTitle'), open: open.guard, onToggle: () => toggle('guard'), t },
+          h(
+            'div',
+            { style: ui.grid },
+            h(Card, { title: t('tierTitle') }, h(List, { items: t('tiers') })),
+            h(Card, { title: t('gateTitle') }, h(List, { items: t('gates') })),
+          ),
         ),
         h(
-          Section,
-          { title: t('capTitle') },
+          Collapsible,
+          { title: t('timingTitle'), hint: t('timingHint'), open: open.timing, onToggle: () => toggle('timing'), t },
+          live === null
+            ? h('p', { style: ui.hint, role: 'status' }, t('timingOffline'))
+            : timing.length === 0
+              ? h('p', { style: ui.hint, role: 'status' }, t('timingEmpty'))
+              : h(TimingTable, { t, rows: timing }),
+        ),
+        h(
+          Collapsible,
+          { title: t('capTitle'), open: open.caps, onToggle: () => toggle('caps'), t },
           h(
             'div',
             { style: ui.grid },
@@ -595,19 +983,9 @@ window.__ModuleLoader__.load({
           ),
         ),
         h(
-          Section,
-          { title: t('diffTitle') },
-          h(
-            'button',
-            {
-              type: 'button',
-              style: ui.linkButton,
-              'aria-expanded': showDiff,
-              onClick: () => setShowDiff((open) => !open),
-            },
-            showDiff ? t('diffOpen') : t('diffClosed'),
-          ),
-          showDiff ? h(List, { items: t('diffs') }) : null,
+          Collapsible,
+          { title: t('diffTitle'), open: open.diff, onToggle: () => toggle('diff'), t },
+          h(List, { items: t('diffs') }),
         ),
       )
     }
@@ -633,20 +1011,6 @@ window.__ModuleLoader__.load({
       )
     }
 
-    /**
-     * 单个指标：一个大数字加一行标签。
-     * @param {{ label: string; value: string }} props - 文案与值
-     * @returns {object} React 元素
-     */
-    function Metric({ label, value }) {
-      return h(
-        'div',
-        { style: ui.metric },
-        h('span', { style: ui.metricValue }, value),
-        h('span', { style: ui.hint }, label),
-      )
-    }
-
     function HubPage(props) {
       const t = typeof props?.t === 'function' ? props.t : (key) => key
       const tabs = Array.isArray(props?.pageTabs) ? props.pageTabs : []
@@ -654,27 +1018,64 @@ window.__ModuleLoader__.load({
       // 首次打开才挂载成员页面；切换标签不再卸载，勾选与结果因此得以保留。
       const [mounted, setMounted] = React.useState(() => new Set([OVERVIEW]))
       const tabNodes = React.useRef({})
-      // 概览的实时数据：成功就显示版本与账本进度，失败或字段缺失时退回静态文案。
-      // 允许外部直接传一份状态（宿主注入或测试用），没传就自己请求。
+      // 概览的实时数据：成功就显示版本与账本进度，失败时给出原因与重试。
+      // 允许外部直接传一份状态（宿主注入或测试用），没传就自己请求并轮询。
       const [status, setStatus] = React.useState(props?.status ?? null)
+      const [feed, setFeed] = React.useState(() =>
+        props?.status
+          ? { state: 'live', updatedAt: Date.now(), error: null }
+          : { state: 'loading', updatedAt: null, error: null },
+      )
       // 命令面板：一个键盘入口覆盖页签与能力两类跳转。
       const [palette, setPalette] = React.useState({ open: false, query: '', cursor: 0 })
 
-      React.useEffect(() => {
-        let cancelled = false
-        const load = async () => {
-          try {
-            const response = await fetch('/dsh-code-pipeline/api/status', { headers: { accept: 'application/json' } })
-            if (!response.ok) return
-            const payload = await response.json()
-            if (!cancelled && payload && payload.ok !== false) setStatus(payload)
-          } catch {
-            // 路由不可用时保持静态文案，不打扰用户。
+      const load = React.useCallback(async () => {
+        try {
+          const response = await fetch('/dsh-code-pipeline/api/status', { headers: { accept: 'application/json' } })
+          if (!response.ok) {
+            const described = describeFeedError(response.status)
+            setFeed((previous) => ({
+              state: previous.updatedAt === null ? 'offline' : 'stale',
+              updatedAt: previous.updatedAt,
+              error: described,
+            }))
+            return
           }
+          const payload = await response.json()
+          if (payload && payload.ok !== false) {
+            setStatus(payload)
+            setFeed({ state: 'live', updatedAt: Date.now(), error: null })
+          }
+        } catch {
+          const described = describeFeedError(null)
+          setFeed((previous) => ({
+            state: previous.updatedAt === null ? 'offline' : 'stale',
+            updatedAt: previous.updatedAt,
+            error: described,
+          }))
         }
+      }, [])
+
+      React.useEffect(() => {
+        // 外部注入了状态（测试或宿主）就不轮询，避免覆盖注入值。
+        if (props?.status) return undefined
         void load()
+        const timer = setInterval(() => {
+          // 页面隐藏时暂停无效刷新；回到前台由 visibilitychange 立即补一次。
+          if (typeof document !== 'undefined' && document.hidden) return
+          void load()
+        }, POLL_MS)
+        const onVisible = () => {
+          if (typeof document !== 'undefined' && !document.hidden) void load()
+        }
+        if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+          document.addEventListener('visibilitychange', onVisible)
+        }
         return () => {
-          cancelled = true
+          clearInterval(timer)
+          if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+            document.removeEventListener('visibilitychange', onVisible)
+          }
         }
       }, [])
 
@@ -683,7 +1084,8 @@ window.__ModuleLoader__.load({
         setMounted((previous) => (previous.has(index) ? previous : new Set(previous).add(index)))
       }, [])
 
-      // 条目与匹配都是纯计算：不需要 useMemo，少一个宿主必须提供的 hook。
+      // 条目与匹配都是纯计算：本地十几条内存条目即时过滤，无需防抖；
+      // 防抖用在服务端查询场景，这里没有服务端查询。
       const paletteEntries = [
         { id: 'tab-overview', group: t('paletteTabGroup'), label: t('overviewTab'), run: () => select(OVERVIEW) },
         ...tabs.map((tab, index) => ({
@@ -802,7 +1204,7 @@ window.__ModuleLoader__.load({
           h(
             PanelBoundary,
             { label: t('panelName'), retryLabel: t('retry') },
-            h(Overview, { t, hasTabs: tabs.length > 0, status }),
+            h(Overview, { t, hasTabs: tabs.length > 0, status, feed, onRefresh: () => void load() }),
           ),
         ),
       ]

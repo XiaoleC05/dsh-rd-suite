@@ -1,5 +1,6 @@
 /**
- * 工作台页签构成：代码修正是自动的，不该占页签；界面删干净后模块只做占位。
+ * 工作台页签构成：代码修正与记忆库已整体下线，界面删干净后模块只做占位，
+ * 能力说明也不得再宣传这些不存在的功能。
  */
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -20,11 +21,10 @@ test('客户端模块不再注册页签，也不再有界面代码', () => {
 })
 
 
-test('能力说明写清「全自动、不占页签」', () => {
-  const zhLine = hub.split('\n').find((line) => line.includes('代码修正|'))
-  assert.ok(zhLine !== undefined, '能力列表里应当还有代码修正这一条')
-  assert.match(zhLine, /全自动/u)
-  assert.doesNotMatch(zhLine, /面板只用来复查/u)
+test('能力说明不再宣传已下线的功能', () => {
+  for (const line of ['代码修正|', '记忆库|', 'Code fixes|', 'Memory|']) {
+    assert.equal(hub.includes(line), false, `能力列表还在宣传已下线功能：${line}`)
+  }
 })
 
 test('概览里不再出现指向已删面板的提示', () => {

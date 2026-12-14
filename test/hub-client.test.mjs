@@ -153,7 +153,7 @@ test('标签把成员页面按需挂载并保留其状态', () => {
   assert.deepEqual(main.config.inject().pageTabs, main.config.inject().pageTabs.slice(0, 1))
 })
 
-test('概览按「状态带 → 三步开始 → 流水线 → 分级与关卡 → 能力 → 差异」排列', () => {
+test('概览按「横幅 → 三步开始 → 流水线 → 折叠明细」排列，低频内容默认收起', () => {
   const { registrations, dictionaries } = boot(fakePages)
   const dict = dictionaries.find((item) => item.namespace === 'rdHub').dicts.zh
   const main = registrations.find((item) => item.config.name === 'main')
@@ -165,24 +165,25 @@ test('概览按「状态带 → 三步开始 → 流水线 → 分级与关卡 �
   const text = tree.join(' ')
 
   const headings = elements(element)
-    .filter((node) => node.type === 'h1' || node.type === 'h2' || node.type === 'h3')
+    .filter((node) => node.type === 'h1' || node.type === 'h2')
     .map((node) => render(node).join(''))
   assert.equal(headings[0], dict.panelName, 'h1 必须是工作台标题且只有一个')
   assert.deepEqual(
-    headings.slice(1, 4),
-    [dict.startTitle, dict.flowTitle, dict.ghTitle],
-    '分区标题顺序：三步开始 → 流水线 → GitHub 固定流程',
+    headings.slice(1),
+    [dict.startTitle, dict.flowTitle, dict.ghTitle, dict.guardTitle, dict.timingTitle, dict.capTitle, dict.diffTitle],
+    '分区顺序：三步开始 → 流水线 → GitHub 流程 → 分级关卡 → 耗时 → 能力 → 差异',
   )
-  assert.deepEqual(
-    headings.slice(4, 6),
-    [dict.tierTitle, dict.gateTitle],
-    '分级与关卡两张卡片接在流程之后',
+
+  const toggles = elements(element).filter(
+    (node) => node.type === 'button' && node.props['aria-expanded'] !== undefined,
   )
-  assert.equal(headings[6], dict.capTitle, '能力区接在关卡之后')
-  assert.equal(headings.at(-1), dict.diffTitle, '差异对比放在最后')
+  assert.ok(toggles.length >= 5, '五个折叠区都要有展开/收起按钮')
+  for (const toggle of toggles)
+    assert.equal(toggle.props['aria-expanded'], false, '低频明细默认收起')
 
   assert.equal(tree.filter((item) => item === dict.gateBadge).length, 2, 'S5 与 S6 两步要标出关卡')
   assert.ok(text.includes('PTC'), '概览要说明 PTC 执行方式')
+  assert.ok(text.includes(dict.bannerRefresh), '横幅要有手动刷新')
   assert.ok(!text.includes(dict.emptyTabs), '成员页面已就绪时不该提示缺失')
 })
 
@@ -233,19 +234,41 @@ test('概览在拿到状态数据时显示真实数字，拿不到时保持静�
     React.createElement(main.component, {
       pageTabs: main.config.inject().pageTabs,
       t: (key) => dict[key],
-      status: { version: '0.27.0', rounds: { rows: 25, lastRound: 25 }, changelogVersion: '0.27.0' },
+      status: {
+        root: 'D:/work/widgets',
+        version: '0.27.0',
+        rounds: { rows: 25, lastRound: 25 },
+        changelogVersion: '0.27.0',
+        toolTiming: [{ tool: 'github_workflow', calls: 4, meanMs: 3200, maxMs: 5000, failures: 1 }],
+      },
     }),
   ).join(' ')
   assert.match(withStatus, /当前状态/u)
   assert.match(withStatus, /0\.27\.0/u)
   assert.match(withStatus, /25/u)
   assert.match(withStatus, /账本行数/u)
+  assert.match(withStatus, /当前仓库：D:\/work\/widgets/u, '横幅要标明数据属于哪个仓库')
+  assert.match(withStatus, /更新于/u, '要标明数据新鲜度')
+  assert.match(withStatus, /失败 1 次/u, 'KPI 要给出失败计数')
+  assert.match(withStatus, /github_workflow/u, '最慢工具要点名')
 
   const withoutStatus = render(
     React.createElement(main.component, { pageTabs: main.config.inject().pageTabs, t: (key) => dict[key] }),
   ).join(' ')
   assert.doesNotMatch(withoutStatus, /当前状态/u, '没有数据时不显示空壳区块')
   assert.match(withoutStatus, /研发工作台/u)
+})
+
+test('数据流与容错：可见性感知轮询、错误翻译成原因与动作、单卡边界', () => {
+  const source = readFileSync(join(here, '..', 'client-sources', 'hub-rd.js'), 'utf8')
+  assert.match(source, /POLL_MS = 30000/u, '轮询间隔要写死成可审查的常量')
+  assert.match(source, /document\.hidden/u, '页面隐藏时暂停刷新')
+  assert.match(source, /visibilitychange/u, '回前台立即补一次')
+  assert.match(source, /clearInterval/u, '卸载要清定时器')
+  assert.match(source, /describeFeedError/u, '错误要翻译成可读原因')
+  for (const key of ['errTrust', 'errService', 'errHttp', 'errNetwork'])
+    assert.ok(source.includes(key), `缺少错误文案 ${key}`)
+  assert.match(source, /state: previous\.updatedAt === null \? 'offline' : 'stale'/u, '失败后区分不可达与陈旧')
 })
 
 test('概览能力列表与侧栏一致：不再提记忆库，也不把流程说成开关', () => {
