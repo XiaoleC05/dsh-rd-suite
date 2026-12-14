@@ -30,9 +30,8 @@ test('验收要给出通过数与未验证数，不是一句「已验证」', ()
   assert.match(charter, /未验证\s*z\s*项/u, '验收要写未验证项数')
 })
 
-test('审计字段引用工具返回的三个数字', () => {
-  assert.match(charter, /codeAuditChecked/u)
-  assert.match(charter, /Remaining/u)
+test('审计行要求运行结果或未运行原因', () => {
+  assert.match(charter, /命令 → 结论/u, '审计要写命令与结论')
   assert.match(charter, /未运行/u, '没有审计要写明原因，不能空着')
 })
 

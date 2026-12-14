@@ -40,15 +40,8 @@
     "docs/glossary.json"
   ],
   "dependencies": {
-    "@biomejs/js-api": "^6.1.0",
-    "@biomejs/wasm-nodejs": "^2.6.8",
-    "@deepseek-ai/cosmokit": "1.9.0",
-    "@deepseek-ai/dsh-tools": "0.2.2-rc.5",
-    "@deepseek-ai/schemastery": "~3.19.0",
-    "@wasm-fmt/clang-format": "^23.1.1",
-    "@wasm-fmt/gofmt": "^0.7.3",
-    "@wasm-fmt/ruff_fmt": "^0.15.20",
-    "@wasm-fmt/shfmt": "^0.2.7"
+    "@deepseek-ai/dsh-tools": "0.2.3-alpha.4",
+    "@deepseek-ai/schemastery": "~3.19.0"
   },
   "dsh": {
     "manifestVersion": 1,
@@ -79,7 +72,7 @@
   },
   "engines": {
     "node": ">=22",
-    "dsh": ">=0.2.2-rc.5"
+    "dsh": ">=0.2.3-alpha.1"
   },
   "repository": {
     "type": "git",

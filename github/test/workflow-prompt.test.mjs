@@ -23,7 +23,7 @@ test('the workflow text carries every mandatory business rule', () => {
     'Conventional Commits',
     'Closes #<issue>',
     'OWNER/REPO#N',
-    'Code audit before committing',
+    'Format and static checks before committing',
     'squash',
     'never batch modules',
     'verified default branch',

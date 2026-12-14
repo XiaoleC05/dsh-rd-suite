@@ -57,7 +57,7 @@ test('报告模板含验收、审计与风险三行', () => {
   for (const item of ['**结论**', '**改动**', '**验收**', '**审计**', '**风险与未完成**']) {
     assert.ok(report.includes(item), `报告模板缺少 ${item}`)
   }
-  assert.match(report, /codeAuditChecked/u, '审计行要指名实际字段')
+  assert.match(report, /仓库自带格式化\/lint\/类型检查/u, '审计行要写明检查来源')
   assert.match(report, /未运行：原因/u, '审计没跑时要写原因')
 })
 

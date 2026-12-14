@@ -2,7 +2,7 @@
 
 | 项目 | 内容 |
 |---|---|
-| 适用 | DeepSeek Harness Desktop 0.2.2-rc.5+（Windows x64 为主） |
+| 适用 | DeepSeek Harness Desktop 0.2.3-alpha.1+（Windows x64 为主） |
 | 载体 | 本仓库 `cordis.patch.yml` 的 `preset-rd` 一行 |
 | 基线 | 官方 standard 预设，并取 PTC 预设的全部能力（三者都是宿主内置，本包不复制其文件） |
 | 版本 | 见 `package.json` 与 `docs/CHANGELOG.md` |
@@ -82,21 +82,16 @@ dsh-rd-suite bundle
 | G1 模块建档 | `create_issue` | 一个模块一个 Issue：现象、影响、复现、范围、AC、计划 |
 | G2 分支 | `prepare_branch` | `<type>/<issue>-<slug>`，从默认分支切出 |
 | G3 提交 | git | 一个模块一次原子提交，`<type>(<module>): <summary> (#N)` + `Closes #N` |
-| G4 代码审计 | `code_standardize` | 改动文件格式检查与修正（见 §7） |
+| G4 格式与静态检查 | 仓库自带工具 | 改动文件跑格式化/lint/类型检查（见 §5.1） |
 | G5 PR 与合并 | `open_pr` → `pr_status` → `merge_pr` | draft PR 带 `Closes #N`；检查绿、评审落定后 squash 合并并删分支 |
 | G6 关闭 | `close_issue` | direct 策略下由它关闭；PR 已关闭时补验证评论 |
 | G7 发版 | `release` | SemVer tag + 生成的发布说明，只在验证过的默认分支上发 |
 
 `strategy` 的决定方式：默认分支有生效的 ruleset 或经典分支保护 → `pr`；读取不到保护状态 → `direct` 但提示共享仓库优先走分支与 PR；不是 GitHub 远程仓库 → 流程不适用，按普通工程流程走并在报告里说明。工具结果只报它真正确认的状态：合并、关闭、发布都以 `gh` 的复查为准，失败按 `classifyGitHubDiagnostic` 给出可执行的下一步。
 
-### 5.1 模块级代码审计
+### 5.1 格式与静态检查
 
-格式化分两层，都不需要手动触发：
-
-1. **写文件即格式化**：`write`/`edit` 成功后宿主立刻按项目预设校对该文件，变更写回并给出「自动审查：已修正 X」。
-2. **模块关闭整体审计**：`close_issue` 成功时，宿主对本次模块改动过的文件先跑 report 再跑 fix，把 `codeAuditChecked`、`codeAuditFixed`、`codeAuditRemaining`、`codeAuditFiles` 合并进工具结果。本轮没有改过文件就跳过。
-
-审计是幂等的：第二次跑同一批文件 `needsFix` 为 0；report 模式不写文件，供只读场合使用；无法格式化的文件计入 `codeAuditRemaining` 并在提示里要求逐个确认，不会静默通过。面板退化为复查入口。
+代码格式不由本模式负责：仓库自带 oxfmt / prettier / eslint / biome 等工具时，对改动文件先跑它自己的命令；没有可用工具就在报告里写明。运行结果（命令 → 结论）写进交付报告的审计行，没跑写「未运行：原因」。旧的 `code_standardize` 工具与写后自动格式化已下线，相关死代码已清理。
 ## 6 Token 与成本杠杆
 
 | 杠杆 | 取值 | 依据 |
@@ -116,7 +111,7 @@ dsh-rd-suite bundle
 | 差异 | rd 的取值 | 原因 |
 |---|---|---|
 | 执行方式 | 挂 `tool-executor-ptc` | 取 PTC 全部能力 |
-| 额外工具 | `review_agent`、`code_*`、rd-* 技能、插件市场条件挂载 | 流程与验收的载体 |
+| 额外工具 | `review_agent`、rd-* 技能、插件市场条件挂载 | 流程与验收的载体 |
 | 常驻前缀 | 宪章 + 交付自检 suffix | 分级、关卡、模板、红线 |
 | 上下文治理 | 压缩阈值、读取与搜索上限、剪裁阈值都更紧 | 长会话成本 |
 | 委派 | 同一 rd 预设承担 `subagent` / `subagent_fork` / `review_agent` | 侦察与验收是角色，不是模式 |

@@ -14,7 +14,6 @@
 import z from '@deepseek-ai/schemastery'
 import * as github from './github/index.js'
 import * as memory from './memory/index.js'
-import { auditHistoryPath } from './code-pipeline/lib/history.js'
 import { collectStatus } from './code-pipeline/lib/status.js'
 import { collectRoots, pickHttpRoot } from './code-pipeline/lib/roots.js'
 import {
@@ -90,7 +89,7 @@ export function apply(ctx, config) {
           return jsonResponse({
             ok: true,
             root: picked.root,
-            ...collectStatus({ root: picked.root, historyFile: auditHistoryPath() }),
+            ...collectStatus({ root: picked.root }),
           })
         } catch (cause) {
           ctx.logger?.warn?.(

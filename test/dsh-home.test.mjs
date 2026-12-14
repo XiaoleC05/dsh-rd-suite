@@ -11,7 +11,6 @@ import { join, resolve } from 'node:path'
 import { after, test } from 'node:test'
 
 import { resolveDshHome, rdSuiteDirectory } from '../lib/dsh-home.js'
-import { auditHistoryFile, auditHistoryPath } from '../code-pipeline/lib/history.js'
 import { memoryFile } from '../memory/lib/store.js'
 
 const workspaces = []
@@ -59,17 +58,10 @@ test('DSH_HOME 支持 ~ 与 ~/ 前缀展开', () => {
   assert.equal(resolveDshHome({ DSH_HOME: '~\\data\\dsh' }, () => home), join(home, 'data', 'dsh'))
 })
 
-test('memoryFile 与审计历史默认路径落在 DSH_HOME 下', () => {
+test('memoryFile 默认路径落在 DSH_HOME 下', () => {
   const target = workspace('rd-dsh-home-')
   process.env.DSH_HOME = target
   assert.equal(memoryFile(), join(target, 'rd-suite', 'memory.json'))
-  assert.equal(auditHistoryPath(), join(target, 'rd-suite', 'audit-history.json'))
-  assert.equal(auditHistoryPath({ DSH_HOME: target }), join(target, 'rd-suite', 'audit-history.json'))
-})
-
-test('显式传入 home 的 auditHistoryFile 保持旧路径语义', () => {
-  const home = workspace('rd-home-')
-  assert.equal(auditHistoryFile(home), join(home, '.dsh', 'rd-suite', 'audit-history.json'))
 })
 
 test('未配置 memory.directory 时 memory_save 写 DSH_HOME 而不是用户目录', async () => {

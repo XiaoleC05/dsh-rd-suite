@@ -5,12 +5,10 @@
 
 ## 工具
 
-九个，源码即事实，`node scripts/tool-inventory.mjs --strict` 与文档对账：
+七个，源码即事实，`node scripts/tool-inventory.mjs --strict` 与文档对账：
 
 | 工具 | 作用 |
 |---|---|
-| `code_list_files` | 列出工作区代码文件与语言，判断 P0 预设是否支持 |
-| `code_standardize` | 按语言预设格式化，report 只查、fix 改写 |
 | `github_workflow` | 预检 / 建单 / 开分支 / 开 PR / 合 PR / 关单 / 发版 |
 | `memory_save` | 写入四类长期记忆（技术模板 / 踩坑 / 修复方案 / 策略） |
 | `memory_list` | 分页列出记忆，按类型与关键词筛选 |

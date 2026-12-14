@@ -83,7 +83,7 @@ L2 以上会自动走 Issue 优先流程：一个模块一个 Issue，一次原�
 | 目录 / 文件 | 作用 |
 |---|---|
 | `index.js` | **融合插件**：组合 `code-pipeline/` 与 `github/` 两个成员，并在写文件后自动格式化 |
-| `code-pipeline/` | 代码标准化工具与只读工作区路由 |
+| `code-pipeline/` | 只读状态路由、信任闸门与工作区根策略 |
 | `github/` | `github_workflow` 工具与 Issue 优先提示词 |
 | `memory/` | 长期记忆：技术模板、踩坑、bug 修复方案、策略模式，存 `~/.dsh/rd-suite/memory.json`；工具 `memory_save` / `memory_list` / `memory_search` / `memory_read` / `memory_import` / `memory_export`；只读路由 `/dsh-rd-memory/api/{list,entry,stats,export}` 供侧栏面板使用；`/dsh-code-pipeline/api/status` 给概览提供版本与账本进度 |
 | `client-sources/hub-rd.js` | 研发工作台入口页（唯一侧栏图标 + 概览） |
@@ -96,7 +96,6 @@ L2 以上会自动走 Issue 优先流程：一个模块一个 Issue，一次原�
 | `scripts/smoke-install.mjs` | 按 files[] 装出最小副本并试加载，验证工具与路由都注册上 |
 | `scripts/verify-package.mjs` | 打包校验：files 覆盖、技能 frontmatter、成员目录、client.js 新鲜度 |
 | `scripts/dup-check.mjs` | 跨文件重复段落检测（降重的另一半） |
-| `scripts/audit-changed.mjs` | 只审 git 改动过的代码文件（交付前的轻量复查） |
 | `scripts/flow-drill.mjs` | 全流程演练：假 git/gh 跑通建单、分支、PR、合并、关闭七步 |
 | `scripts/memory-recall.mjs` | 记忆召回基准：top1 准确率与 MRR，低于阈值即失败 |
 | `scripts/doc-cmd-check.mjs` | 校验文档里的示例命令：脚本存在、参数有出处 |
@@ -148,8 +147,7 @@ L2 以上会自动走 Issue 优先流程：一个模块一个 Issue，一次原�
 
 | 能力 | 要网络吗 | 要额外依赖吗 | 说明 |
 |---|---|---|---|
-| 代码格式化与审计 | 不要 | 随包安装（biome / wasm-fmt 系列） | 装完即可离线用 |
-| 记忆库、面板、技能 | 不要 | 不要 | 纯本地文件与浏览器模块 |
+| 面板、技能、状态路由 | 不要 | 不要 | 纯本地文件与浏览器模块 |
 | GitHub 流程 | 要 | 要 `gh` CLI | 无网络或未登录时 precheck 会失败，此时只做本地改动 |
 | 源码重复检测 `code-dup` | 首次要 | 走 npx 拉 jscpd | 拉过一次后有缓存；无缓存时该检查跳过并写明 |
 | context7 文档检索 | 要 | MCP 连接 | 未连时不影响其它能力 |

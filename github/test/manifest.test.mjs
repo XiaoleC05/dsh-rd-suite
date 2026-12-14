@@ -88,22 +88,12 @@ test('no settings row ships: the flow belongs to the mode, not to a switch', () 
   assert.ok(host.includes('githubIssueFirstWorkflow: z.boolean()'), 'legacy field stays accepted')
 })
 
-test('the Host plugin reports the module code audit inside close_issue', () => {
+test('the retired code-audit hook stays out of the Host plugin', () => {
   const source = readText('index.js')
-  assert.match(source, /config\?\.auditModule/)
-  assert.match(source, /codeAuditChecked/)
-  assert.match(source, /codeAuditRemaining/)
-  assert.match(source, /codeAuditNote/)
-  assert.deepEqual(
-    Object.keys(RESULT_FIELDS).filter((key) => key.startsWith('codeAudit')),
-    [
-      'codeAuditChecked',
-      'codeAuditFixed',
-      'codeAuditRemaining',
-      'codeAuditFiles',
-      'codeAuditByLanguage',
-      'codeAuditNote',
-    ],
+  assert.equal(source.includes('auditModule'), false)
+  assert.equal(
+    Object.keys(RESULT_FIELDS).some((key) => key.startsWith('codeAudit')),
+    false,
   )
 })
 
