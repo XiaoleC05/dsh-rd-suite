@@ -1,6 +1,19 @@
-# 候选能力清单（2026-11-19 盘点，DSH 0.2.2-rc.5）
+# 候选能力清单（2026-11-19 盘点，DSH 0.2.2-rc.5；2.0 更新采纳状态）
 
 试用前按 SKILL.md 的评估卡打分；采纳或拒绝后更新模式仓库的 docs/REGISTRY.md，并在这里标注状态。
+
+## 采纳状态（2.0）
+
+| 候选 | 状态 |
+|---|---|
+| vercel-react-best-practices | **已采纳**：速查表落地 `skills/rd-web/references/react-performance.md`（MIT，署名） |
+| verification-before-completion | **已采纳**：落地 `skills/rd-testing/references/verification-before-completion.md` |
+| design-taste-frontend | **已采纳（蒸馏）**：屋规与手艺法则落地 `skills/rd-web/references/design-taste.md`；完整脚本流程仍在源目录 |
+| context7 MCP | **已采纳**（0.2.0 起） |
+| playwright / codebase-memory MCP | 2.0 布线，默认禁用，按需启用（见 cordis.patch.yml 与 README） |
+| worktree / terminal / session-search 实验插件 | 启用命令见 README「可选能力」；默认不启用 |
+| crisp-quality-gate | 用户自研，未启用；需要时按 README 命令启用 |
+| LSP / browser-use / hooks / llm-replay | 宿主未随包提供，等版本 |
 
 ## A 本机已有、DSH 尚未发现的技能
 DSH 只扫描这些位置：`<项目根>\.dsh\skills`、`<项目根>\.agents\skills`、预设的 customSkillDirs、`%USERPROFILE%\.dsh\skills`、`%USERPROFILE%\.agents\skills`。下面的目录都不在其中，目前 0 个用户技能可见。

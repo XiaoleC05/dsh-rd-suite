@@ -40,6 +40,6 @@
 | 技能 | 参考文件 |
 |---|---|
 | rd-ecosystem | candidates.md（能力候选）、run-code-examples.md（批量调用示例）、subagent-templates.md（子代理简报） |
-| rd-retro | kpi.md（指标口径）、pitfall-template.md（踩坑五段） |
-| rd-spec | spec.md / plan.md / tasks.md（规格三件套模板） |
-| rd-web | frontend-checklist.md（前端自检）、landing-copy.md（落地页文案） |
+| rd-spec | spec.md / plan.md / tasks.md（规格三件套模板）、worktree.md（隔离工作区与五个坑） |
+| rd-testing | verification-before-completion.md（声称完成前先验证） |
+| rd-web | frontend-checklist.md（前端自检）、landing-copy.md（落地页文案）、react-performance.md（Vercel 性能规则）、design-taste.md（设计品味蒸馏） |

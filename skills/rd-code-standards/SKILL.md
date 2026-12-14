@@ -1,5 +1,5 @@
 ---
-version: 1.0.0
+version: 1.1.0
 name: rd-code-standards
 description: 编码规范与代码审查标准：规范优先级、格式化与静态检查的执行方式、通用编码规则、各语言速查、安全编码、人工审查清单与提交粒度。L2/L3 写或改源代码、代码审查时加载；L1 微改不加载。
 ---
@@ -14,9 +14,9 @@ description: 编码规范与代码审查标准：规范优先级、格式化与�
 两个权威来源冲突时，在报告中同时列出并请用户决定，不自行发明折中规则。
 
 ## 2 格式化与静态检查
-- 仓库自带格式化或 lint 命令（package.json scripts、Makefile、pre-commit、CI 配置）时，只对改动文件运行仓库命令。
-- 仓库没有相关配置、且语言属于 code-pipeline 支持的 10 种（Go、TypeScript、JavaScript、Python、HTML、CSS、C++、Shell、Makefile、PowerShell）时：先 `code_standardize {paths:[改动文件], mode:"report"}`，看过结果再 `mode:"fix"`。
-- code-pipeline 的 JS/TS 预设是单引号、无分号、行宽 100。与仓库既有风格冲突时不要 fix，保持仓库风格。
+- 代码格式不由本模式负责：仓库自带格式化或 lint 命令（package.json scripts、Makefile、pre-commit、CI 配置）时，对改动文件运行仓库命令。
+- 仓库没有相关配置时，用语言官方工具（gofmt、ruff format、prettier 等）只查改动文件；没有可用工具就在报告写明，不手工全仓重排。
+- 与仓库既有风格冲突时保持仓库风格，并在报告注明取舍。
 - 只格式化你改动的文件，不做全仓重排。
 - 项目有类型检查就必须运行：`tsc --noEmit`、mypy / pyright、`go vet`、`cargo check`、`dotnet build`。
 - 检查工具无法运行时如实说明原因，禁止当作“没有问题”。格式合规与风格合规分开报告，不合并成一个百分比。

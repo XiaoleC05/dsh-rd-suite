@@ -45,7 +45,7 @@ function routedSkills() {
 }
 
 test('每个技能目录都有 SKILL.md，name 与目录名一致', () => {
-  assert.ok(directories.length >= 10, `技能数量 ${directories.length}`)
+  assert.ok(directories.length >= 8, `技能数量 ${directories.length}`)
   for (const name of directories) {
     const fields = frontmatterOf(name)
     assert.equal(fields.name, name, `${name} 的 name 与目录名不一致`)

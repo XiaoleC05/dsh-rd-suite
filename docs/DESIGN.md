@@ -43,13 +43,13 @@ dsh-rd-suite bundle
                          目标 · 计划模式 · 交付 · 定时任务 · Office · 插件管理
                    压缩：约 199k 触发，保留 40k 原文，工具结果超 6 KB 先剪头尾
                    委派：subagent / subagent_fork / review_agent（同一 rd 预设）
-  skills/          rd-code-standards · rd-testing · rd-web · rd-data · rd-ai
-                   rd-ecosystem · rd-retro · rd-selftest · rd-copy（按需加载）
+  skills/          rd-spec · rd-code-standards · rd-testing · rd-web
+                   rd-data · rd-ai · rd-ecosystem · rd-selftest（按需加载）
   client-sources/  入口页 · 代码修正面板 · GitHub 设置行 · 模式卡片
 ```
 
 运行时数据流：用户任务 → 分级 → 规格卡 → 计划 → 实现 → 验证 → （独立验收）→ 交付报告。
-进化数据流：会话与交付数据 → rd-retro 诊断 → 提案（`docs/proposals/`）→ 用户批准 → 改 bundle → 校验 → 新会话生效。
+模式自身的改动走变更流程（§9）：用户批准 → 改 bundle → 校验 → 新会话生效；不做自动复盘进化。
 
 ## 3 分级与流水线
 
@@ -64,6 +64,8 @@ dsh-rd-suite bundle
 
 写作类交付（README、文档、公告、邮件、PR 描述、CHANGELOG）沿用项目既有文风：结论要有依据，删掉换个说法也成立的空话，第一段能看出作者视角。文案 AIGC 打分与查重质检已下线，不再设分数门禁。
 ## 4 执行方式：为什么用 PTC
+
+现状：宿主源码树暂无 `@deepseek-ai/dsh-tool-executor-ptc`，该行禁用，当前为原生工具调用；宿主提供后删掉 `disabled: true` 即启用。以下是启用后的设计依据。
 
 `tool-executor-ptc` 让模型只直接调用 `run_code`，其余工具成为程序内的 SDK 绑定。对研发模式的收益与代价：
 
@@ -117,35 +119,15 @@ dsh-rd-suite bundle
 | 委派 | 同一 rd 预设承担 `subagent` / `subagent_fork` / `review_agent` | 侦察与验收是角色，不是模式 |
 | 不挂 | `workflow` | 官方文案限定只在用户明确要求时使用；用 todo + 子代理覆盖同类需求 |
 
-## 8 KPI 与目标
-
-指标定义见 `skills/rd-retro/references/kpi.md`。目标值：
-
-| 指标 | 目标 |
-|---|---|
-| K1 平均每次请求上下文 | ≤120,000 |
-| K2 p90 每次请求上下文 | ≤200,000 |
-| K3 超过 200k 的请求占比 | ≤5% |
-| K4 每条用户消息的上下文 token | ≤8,500,000 |
-| K5 每条用户消息成本指数 | ≤10,000,000 |
-| K6 工具调用失败率 | ≤2% |
-| K7 每 100 次调用中超 2 万字符的结果 | ≤1 |
-| K8 每 100 次 read 中重复读取 | ≤2 |
-| K9 改文件任务段标注分级占比 | ≥90% |
-| K10 交付带验收段落占比 | ≥90% |
-| K11 L3 经 review_agent 占比 | ≥90% |
-| K12 返工信号占比 | ≤6% |
-
-## 9 风险与未验证
+## 8 风险与未验证
 
 - **PTC 前缀大小未在本机实测**：官方文档明确「不承诺普遍减少成本」，取决于可见工具定义。用新会话首轮请求的用量数字核对，超过 22k 就从工具集或宪章里减。
 - **插件与 MCP 工具在 PTC 下的可达性**：`code_*`、`github_workflow`、`confluence_*`、context7 的 SDK 绑定由同一套投影生成，`ToolDefinition.output` 是必填项，因此不会因为缺输出声明导致提示词组装失败；但实际调用要由 `/rd-selftest` 第 2、3 项核对。
 - **验收员与作者同模型**：独立性由不同上下文、只读工具集与强制重跑保证，关键项目仍需人工复看。
-- **压缩会丢细节**：199k 是起点而不是最优值；K8 上升时先调 `retainTokens`。
-- **K9–K12 是启发式指标**：依赖回答中的固定标记与关键词，只看趋势。
+- **压缩会丢细节**：199k 是起点而不是最优值；重复读取变多时先调 `retainTokens`。
 - **同一浏览器模块**：任一界面报错会影响整块界面加载；改完必须 `node scripts/build-client.mjs` 并刷新页面。
 
-## 10 变更流程
+## 9 变更流程
 
 | 等级 | 范围 | 审批 | 生效 |
 |---|---|---|---|

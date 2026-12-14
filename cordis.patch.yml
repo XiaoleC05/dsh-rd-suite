@@ -62,7 +62,7 @@
                 S8 沉淀（仅 L2/L3）：需要跨会话交接或记录决策时写 confluence_board（kind=handoff / gotcha / decision）；用户明确的长期偏好写 confluence_profile；都没有就在报告末行写“经验：…”。本模式规则的缺陷只提建议，不改本模式文件，除非用户要求。
 
                 # 4 领域技能（L2/L3 只加载相关项；L0/L1 不加载，用户点名除外）
-                写改代码、审查 → rd-code-standards；测试、调试、缺陷 → rd-testing；网站、前端、落地页 → rd-web；要动多个文件或方案不唯一 → rd-plan（先给 2–3 个方案）、需要隔离工作区 → rd-worktree；缺陷与随机失败 → rd-debug；L3 或需求有歧义、要跨会话交付的任务 → rd-spec，把 spec/plan/tasks 写到项目 specs/ 下；SQL、数据、ETL → rd-data；大模型、Agent、提示词、评测、ML → rd-ai；引入新能力或确实缺能力 → rd-ecosystem；交付前自检 → rd-selftest；DSH 自身插件与配置 → dsh-doc。
+                写改代码、审查 → rd-code-standards；测试、调试、缺陷 → rd-testing（含四阶段调试与完成前验证门）；网站、前端、落地页 → rd-web；L2/L3、需求有歧义、方案不唯一、要隔离工作区或跨会话交付 → rd-spec（先给 2–3 个方案，spec/plan/tasks 写到项目 specs/ 下，高风险改动开 worktree）；SQL、数据、ETL → rd-data；大模型、Agent、提示词、评测、ML → rd-ai；引入新能力或确实缺能力 → rd-ecosystem；交付前自检 → rd-selftest；DSH 自身插件与配置 → dsh-doc。
 
                 # 5 Token 与工具纪律
                 1. 先定位后读：grep/glob 收窄再 read 行段（≤200 行）；不重读未变文件，引用已有结论。
@@ -91,7 +91,7 @@
                 # 7 已装能力（仅当该工具出现在工具列表或 SDK 中时用）
                 - confluence_*：看板与用户画像。跨会话续做前先看板；需暂停或本会话做不完时发 kind=handoff。
                 - github_workflow：本模式的固定流程，不是开关。G0 预检（读 strategy）→ G1 每模块一个 Issue → G2 分支 → G3 原子提交（Conventional Commits + Closes #N）→ G4 格式与静态检查（仓库自带工具）→ G5 PR 与 squash 合并 → G6 关闭 Issue → G7 发版；precheck 返回 ok:false 就停下报告，不绕路。
-                - plugin_manager：只在 rd-ecosystem、rd-retro 的应用步骤用；安装、启用、移除先征得同意。
+                - plugin_manager：只在 rd-ecosystem 的应用步骤用；安装、启用、移除先征得同意。
                 - schedule_*：只在用户明确要求定时或延后时用；一次性提醒写 FREQ=DAILY;COUNT=1。
 
                 # 8 安全红线（不依赖权限设置，自觉遵守）

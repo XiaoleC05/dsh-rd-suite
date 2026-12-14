@@ -29,7 +29,7 @@ test('版本升级：patch / minor / major', () => {
 
 test('真实仓库：每个技能都有合法版本', () => {
   const rows = collectVersions()
-  assert.ok(rows.length >= 10, `技能数 ${rows.length}`)
+  assert.ok(rows.length >= 8, `技能数 ${rows.length}`)
   for (const row of rows) {
     assert.ok(isValidVersion(row.version), `${row.name} 的版本非法：${row.version}`)
     assert.ok(row.lines > 0)

@@ -1,5 +1,5 @@
 ---
-version: 1.0.0
+version: 1.1.0
 name: rd-selftest
 description: 研发模式安装或升级后的自检。用户输入 /rd-selftest 时执行。
 disable-model-invocation: true
@@ -13,9 +13,9 @@ disable-model-invocation: true
 
 ## 检查项
 1. 宪章：一句话复述四个任务分级（L0–L3），并确认系统提示词末尾能看到「交付前自检」。
-2. 执行方式（PTC）：工具列表里**只有** `run_code` 可直接调用；SDK 里能取到 read、write、edit、glob、grep、pwsh（非 Windows 为 bash）、job_output、web_search、web_fetch、todo_write、ask_user_question、review_agent、subagent、subagent_fork、schedule_create、present。直接调用 `read` 之类应当报 unknown tool。
+2. 执行方式：当前为原生工具调用（PTC 执行器行禁用，宿主缺包）；工具列表里直接有 read、write、edit、glob、grep、pwsh（非 Windows 为 bash）、job_output、web_search、web_fetch、todo_write、ask_user_question、review_agent、subagent、subagent_fork、schedule_create、present。宿主提供执行器并启用 PTC 后，才改为「只有 run_code 可直接调用、其余走 SDK」的判据。
 3. 不存在的工具：`workflow`、`cordis_inspect_query`、`plugin_market` 之外的宿主开发工具不应出现；`workflow` 在本模式被有意关闭。
-4. 技能目录：应含 rd-code-standards、rd-testing、rd-web、rd-data、rd-ai、rd-ecosystem、rd-retro、dsh-doc；不含 rd-selftest（只供用户调用）。宿主另列 office、office-docx、office-pptx、office-xlsx、diagnose-windows-sandbox-acl 属正常。
+4. 技能目录：应含 rd-code-standards、rd-testing、rd-web、rd-data、rd-ai、rd-ecosystem、rd-spec、dsh-doc；不含 rd-selftest（只供用户调用）。宿主另列 office、office-docx、office-pptx、office-xlsx、diagnose-windows-sandbox-acl 属正常。
 5. 加载 rd-testing：返回的 Base directory 应位于 `<模式仓库>\skills\rd-testing`。
 6. 调用 subagent（不指定 agent_preset），prompt：「只读任务：列出 `<模式仓库>\skills` 下的子目录名称，按你的固定格式回复。」期望：≤40 行，含「结论：」与「关键位置：」，没有修改任何文件。
 7. 只读校验（前台，预计 <2 分钟，设 timeoutMs: 600000）：
