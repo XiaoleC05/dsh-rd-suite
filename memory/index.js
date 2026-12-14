@@ -12,6 +12,7 @@ import { defineTool } from '@deepseek-ai/dsh-tools'
 import z from '@deepseek-ai/schemastery'
 
 import { rdSuiteDirectory } from '../lib/dsh-home.js'
+import { wrapToolForTiming } from '../lib/tool-timing.js'
 import { mergeDocuments } from './lib/merge.js'
 import { registerMemoryRoutes } from './lib/routes.js'
 import { findEntry, recordHits, searchEntries } from './lib/search.js'
@@ -25,6 +26,9 @@ import {
   upsertEntry,
   writeMemory,
 } from './lib/store.js'
+
+/** 在定义阶段包好计时，不改写宿主共享的 tools.register。 */
+const defineTimedTool = (definition) => wrapToolForTiming(defineTool(definition))
 
 /** Cordis 插件名。 */
 export const name = 'rd-memory'
@@ -79,7 +83,7 @@ export function apply(ctx, config) {
   registerMemoryRoutes(ctx, { file, maxEntries })
 
   ctx.tools.register(
-    defineTool({
+    defineTimedTool({
       name: 'memory_save',
       description:
         'Save one reusable lesson to the long-term memory of this mode: a technical template, a pitfall, a bug-fix recipe, or a strategy pattern. ' +
@@ -167,7 +171,7 @@ export function apply(ctx, config) {
   )
 
   ctx.tools.register(
-    defineTool({
+    defineTimedTool({
       name: 'memory_list',
       description:
         'List long-term memory entries as short summaries, newest first. Filter by type or tag; read one entry with memory_read.',
@@ -246,7 +250,7 @@ export function apply(ctx, config) {
   )
 
   ctx.tools.register(
-    defineTool({
+    defineTimedTool({
       name: 'memory_search',
       description:
         'Search long-term memory by keyword, type, or tag. Chinese queries match titles, tags, and bodies through whole-phrase and bigram matching; ' +
@@ -341,7 +345,7 @@ export function apply(ctx, config) {
   )
 
   ctx.tools.register(
-    defineTool({
+    defineTimedTool({
       name: 'memory_read',
       description: 'Read one long-term memory entry in full by id, and count it as one hit.',
       parameters: {
@@ -400,7 +404,7 @@ export function apply(ctx, config) {
     }),
   )
 
-  ctx.tools.register(defineTool({
+  ctx.tools.register(defineTimedTool({
     name: 'memory_export',
     description: 'Write the whole long-term memory store to a JSON file, for backup or for moving it to another machine.',
     parameters: {
@@ -434,7 +438,7 @@ export function apply(ctx, config) {
     },
   }))
 
-  ctx.tools.register(defineTool({
+  ctx.tools.register(defineTimedTool({
     name: 'memory_import',
     description: 'Import memory entries from a JSON file or inline array. merge (default) aligns entries by type and title, keeping the newer body and unioning tags; '
       + 'replace swaps the whole store. An unreadable or malformed source changes nothing.',

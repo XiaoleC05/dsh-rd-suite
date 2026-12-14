@@ -25,8 +25,8 @@ export const DOCUMENTS = ['README.md', join('cordis.patch.yml')]
 export function extractToolNames(source) {
   const names = []
   const text = String(source ?? '')
-  // 写法一：defineTool({ ... name: 'x' })；写法二：工具定义对象里的 name: 'x'。
-  const nearDefine = /defineTool\(\{[\s\S]{0,400}?name:\s*'([a-z][a-z0-9_]*)'/gu
+  // 写法一：defineTool 或计时包装后的 defineTimedTool；写法二：工具定义对象里的 name: 'x'。
+  const nearDefine = /(?:defineTool|defineTimedTool)\(\{[\s\S]{0,400}?name:\s*'([a-z][a-z0-9_]*)'/gu
   // 成员模块走 ctx.tools.register({ name: 'x' })，缩进可能是 2 或 6 个空格。
   const bareObject = /ctx\.tools\.register\(\{[\s\S]{0,200}?name:\s*'([a-z][a-z0-9_]+)'/gu
   for (const pattern of [nearDefine, bareObject]) {

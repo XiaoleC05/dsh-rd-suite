@@ -11,14 +11,18 @@ import {
   reconcile,
 } from '../scripts/tool-inventory.mjs'
 
-test('defineTool 写法能抽出来', () => {
+test('defineTool 与计时包装写法都能抽出来', () => {
   const source = `
     const a = defineTool({
       name: 'memory_save',
       description: 'x',
     })
+    const b = defineTimedTool({
+      name: 'memory_search',
+      description: 'y',
+    })
   `
-  assert.deepEqual(extractToolNames(source), ['memory_save'])
+  assert.deepEqual(extractToolNames(source), ['memory_save', 'memory_search'])
 })
 
 test('ctx.tools.register 写法也能抽出来（缩进不影响）', () => {

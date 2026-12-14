@@ -16,6 +16,7 @@ import { defineTool } from '@deepseek-ai/dsh-tools'
 
 import { createRunner, describeError } from './lib/process.js'
 import { RESULT_ACTIONS, RESULT_FIELDS } from './lib/result-schema.js'
+import { wrapToolForTiming } from '../lib/tool-timing.js'
 import {
   closeIssue,
   createIssue,
@@ -90,7 +91,7 @@ export function apply(ctx, config) {
   })
 
   ctx.tools.register(
-    defineTool({
+    wrapToolForTiming(defineTool({
       name: 'github_workflow',
       description:
         'Run the mandatory GitHub flow for this mode: precheck the Git/GitHub state, file one issue per module, ' +
@@ -329,6 +330,6 @@ export function apply(ctx, config) {
           }
         }
       },
-    }),
+    })),
   )
 }

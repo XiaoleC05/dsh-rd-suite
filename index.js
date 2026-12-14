@@ -14,7 +14,6 @@
 import z from '@deepseek-ai/schemastery'
 import * as github from './github/index.js'
 import * as memory from './memory/index.js'
-import { wrapToolForTiming } from './lib/tool-timing.js'
 import { auditHistoryPath } from './code-pipeline/lib/history.js'
 import { collectStatus } from './code-pipeline/lib/status.js'
 import { collectRoots, pickHttpRoot } from './code-pipeline/lib/roots.js'
@@ -51,14 +50,11 @@ const API_PREFIX = '/dsh-code-pipeline/api'
  * @param config - 融合配置
  */
 export function apply(ctx, config) {
-  // 工具注册处包一层计时：耗时统计对调用方完全透明。
-  if (
-    ctx?.tools !== null &&
-    typeof ctx?.tools === 'object' &&
-    typeof ctx.tools.register === 'function'
-  ) {
-    const original = ctx.tools.register.bind(ctx.tools)
-    ctx.tools.register = (definition, ...rest) => original(wrapToolForTiming(definition), ...rest)
+  // 清理旧版留在共享 tools 服务上的 register 覆盖，避免热重载继续绑定已释放上下文。
+  const tools = ctx?.tools
+  if (tools !== null && typeof tools === 'object' && Object.hasOwn(tools, 'register')) {
+    const prototype = Object.getPrototypeOf(tools)
+    if (typeof prototype?.register === 'function') delete tools.register
   }
 
   memory.apply(
