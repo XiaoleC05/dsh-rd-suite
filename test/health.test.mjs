@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { charterChars, countTests, formatRow, roundWindow } from '../scripts/health.mjs'
+import { charterChars, collectHealth, countTests, formatRow, roundWindow } from '../scripts/health.mjs'
 
 const PATCH = [
   '        plugins:',
@@ -59,6 +59,15 @@ test('台账行：打包缺口如实写出', () => {
     { from: 1, to: 10 },
   )
   assert.equal(row, '| 1–10 | 100 | 1 | 无 | skills、scripts |')
+})
+
+test('真实仓库：成员测试目录缺失时体检不崩', () => {
+  // code-pipeline/test 已随代码修正下线删除；walk 必须跳过而不是抛 ENOENT。
+  const health = collectHealth()
+  assert.ok(health.tests.files > 0)
+  assert.ok(health.tests.cases > 0)
+  assert.ok(typeof health.charter === 'number')
+  assert.deepEqual(health.packagingGaps, [])
 })
 
 test('十轮区间：从账本最大轮次推导', () => {

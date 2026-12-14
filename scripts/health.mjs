@@ -43,9 +43,15 @@ export function countTests(text) {
   return (String(text).match(/^test\(\s*['"`]/gmu) ?? []).length
 }
 
-/** 列目录下指定后缀的文件（相对路径）。 */
+/** 列目录下指定后缀的文件（相对路径）；目录不存在时跳过——成员测试目录可能已随功能下线。 */
 function walk(directory, extension, found = []) {
-  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+  let entries
+  try {
+    entries = readdirSync(directory, { withFileTypes: true })
+  } catch {
+    return found
+  }
+  for (const entry of entries) {
     if (entry.name === 'node_modules' || entry.name === '.git') continue
     const full = join(directory, entry.name)
     if (statSync(full).isDirectory()) walk(full, extension, found)
@@ -107,9 +113,11 @@ export function collectHealth() {
   const testCount = testFiles.reduce((sum, relative) => sum + countTests(read(relative)), 0)
 
   const manifest = JSON.parse(read('package.json'))
-  const packagingGaps = ['skills', 'scripts', 'docs'].filter(
+  const packagingGaps = ['code-pipeline', 'github', 'skills', 'scripts'].filter(
     (directory) => !manifest.files.includes(directory),
   )
+  // docs 自 1.6.0 起按白名单发布：只要有任何 docs/ 条目就算覆盖。
+  if (!manifest.files.some((entry) => String(entry).startsWith('docs/'))) packagingGaps.push('docs')
 
   return {
     charter,
