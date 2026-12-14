@@ -22,6 +22,14 @@
 |---|---|
 | `/dsh-code-pipeline/api/status` | 版本、轮次与工具耗时，供概览页 |
 
+## MCP 行
+
+| 行 | 服务器 | 状态 |
+|---|---|---|
+| `context7-mcp` | context7（库文档检索） | 启用 |
+| `playwright-mcp` | playwright（真实浏览器） | 默认禁用，按需启用 |
+| `codebase-memory-mcp` | codebase-memory（代码图谱） | 默认禁用，按需启用 |
+
 ## 维护方式
 
 新增能力时按顺序改三处：源码 → 本文件对应表 → 跑对应的对账脚本。

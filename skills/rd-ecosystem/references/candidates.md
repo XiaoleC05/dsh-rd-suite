@@ -10,7 +10,7 @@
 | verification-before-completion | **已采纳**：落地 `skills/rd-testing/references/verification-before-completion.md` |
 | design-taste-frontend | **已采纳（蒸馏）**：屋规与手艺法则落地 `skills/rd-web/references/design-taste.md`；完整脚本流程仍在源目录 |
 | context7 MCP | **已采纳**（0.2.0 起） |
-| playwright / codebase-memory MCP | 2.0 布线，默认禁用，按需启用（见 cordis.patch.yml 与 README） |
+| playwright / codebase-memory MCP | **已布线**，默认禁用，按需启用（见 cordis.patch.yml 与 README「可选能力」） |
 | worktree / terminal / session-search 实验插件 | 启用命令见 README「可选能力」；默认不启用 |
 | crisp-quality-gate | 用户自研，未启用；需要时按 README 命令启用 |
 | LSP / browser-use / hooks / llm-replay | 宿主未随包提供，等版本 |

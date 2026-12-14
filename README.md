@@ -139,6 +139,20 @@ L2 以上会自动走 Issue 优先流程：一个模块一个 Issue，一次原�
 
 引入新依赖的门槛写在 [docs/REFERENCES.md](docs/REFERENCES.md) 的判断标准里：说清装什么、解决什么、缺失时降级成什么。
 
+## 可选能力（默认禁用）
+
+| 能力 | 启用方式 | 什么时候启用 |
+|---|---|---|
+| playwright MCP（真实浏览器） | 删掉 `cordis.patch.yml` 里 `playwright-mcp` 行的 `disabled: true`，重载 bundle | 需要网站视觉验证时（rd-web 的截图检查） |
+| codebase-memory MCP（代码图谱） | 同上，改 `codebase-memory-mcp` 行 | 仓库大到 grep 不够用时 |
+| worktree 隔离工具（官方实验） | `plugin_manager set_bundle target=@deepseek-ai/dsh-experimental-tool-worktree enabled=true` | L3 高风险多文件改动 |
+| 持久终端（官方实验） | `plugin_manager set_bundle target=@deepseek-ai/dsh-experimental-terminal-bundle enabled=true` | 需要 REPL、调试器、交互式输入 |
+| 历史会话搜索（官方实验） | `plugin_manager set_bundle target=@deepseek-ai/dsh-experimental-session-search enabled=true` | 需要跨会话检索（约 940 token/请求） |
+| crisp-quality-gate（用户自研） | `plugin_manager set_bundle target=@local/crisp-quality-gate enabled=true` | 需要最终回答质量门禁（每次回答约 1.8k token 评审） |
+
+实验插件随 Desktop 安装但默认关闭；宿主版本没有对应 bundle 时先用 `plugin_manager` 的 list_bundles 确认。
+PTC 执行器待宿主提供 `@deepseek-ai/dsh-tool-executor-ptc` 包；提供后删掉 `tool-executor-ptc` 行的 `disabled: true` 即启用。
+
 
 ## 注意
 
