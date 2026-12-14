@@ -166,38 +166,3 @@ test('入口页：装饰性元素对读屏隐藏，提示区标 status', () => {
   assert.ok(statuses.length >= 1, '加载与空白提示要用 role=status')
 })
 
-test('记忆库：搜索框有 aria-label，筛选按钮有 aria-pressed', () => {
-  const { plugin, dictionaries } = boot('client-sources/memory.js', '@local/rd-memory-page')
-  const dict = dictionaries.find((item) => item.namespace === 'rdMemory').dicts.zh
-  const page = plugin.pages[0]
-  const tree = React.createElement(page.component, { t: (key) => dict[key] })
-
-  const input = collect(
-    tree,
-    byProps((props) => props.type === 'search'),
-  )[0]
-  assert.ok(input !== undefined, '要有搜索框')
-  assert.equal(input.props['aria-label'], dict.search)
-
-  const chips = collect(
-    tree,
-    byProps((props) => props['aria-pressed'] !== undefined),
-  )
-  assert.ok(chips.length >= 2, '类型筛选按钮要标 aria-pressed')
-  for (const chip of chips) assert.equal(typeof chip.props['aria-pressed'], 'boolean')
-})
-
-test('记忆库：列表项 role=button + tabIndex，列表容器可聚焦', () => {
-  const source = readFileSync(join(root, 'client-sources', 'memory.js'), 'utf8')
-  assert.match(source, /role: 'button'/u)
-  assert.match(source, /tabIndex: 0/u, '列表项要能被键盘聚焦')
-  assert.match(source, /tabIndex: -1/u, '列表容器用 -1 承接焦点')
-  assert.match(source, /'aria-current'/u, '当前打开条目要有 aria-current')
-})
-
-test('记忆库：错误与提示分别用 alert 与 status', () => {
-  const source = readFileSync(join(root, 'client-sources', 'memory.js'), 'utf8')
-  assert.match(source, /role: 'alert'/u, '读取失败要用 role=alert')
-  assert.match(source, /role: 'status'/u, '容量与未命中提示要用 role=status')
-  assert.equal(/role: 'alert'[\s\S]{0,80}aria-live/u.test(source), false, '不需要再叠 aria-live')
-})

@@ -25,7 +25,6 @@ export const DEFAULT_PATHS = [
   'lib',
   'code-pipeline',
   'github',
-  'memory',
   'client-sources',
   'scripts',
 ]

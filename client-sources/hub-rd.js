@@ -73,8 +73,7 @@ window.__ModuleLoader__.load({
         caps: [
           'PTC 执行|run_code 把多次工具调用合并成一个程序：往返更少，上下文更短。',
           '代码修正|写入即按项目规范格式化，模块关闭时再整体审计一次；全自动，不占页签。',
-          '记忆库|侧栏「记忆库」页签查看与删除；模型用 memory_save 写入四类记忆，用 memory_search 开工前先查。',
-          'context7|直接检索库的最新官方文档，版本敏感的参数不靠记忆。',
+          'context7|直接检索库的最新官方文档，版本敏感的参数不凭记忆写。',
           'GitHub 流程|仓库有 GitHub 远程时按固定流程走：先建 Issue，再改代码，最后一个模块一次提交。',
           '定时任务|把巡检、回归、报表排成周期任务，不占当前会话。',
           '领域技能|rd-code-standards、rd-testing、rd-web、rd-data、rd-ai、rd-ecosystem、rd-retro、rd-selftest，按需加载。',
@@ -167,7 +166,6 @@ window.__ModuleLoader__.load({
         caps: [
           'PTC execution|run_code folds several tool calls into one program: fewer round trips, shorter context.',
           'Code fixes|Files are formatted on write and audited once when a module closes; fully automatic, no tab needed.',
-          'Memory|Read or delete entries in the sidebar Memory tab; the model writes with memory_save and checks with memory_search before starting.',
           'context7|Reads the latest official documentation for a library instead of relying on memory.',
           'GitHub workflow|With a GitHub remote the flow is fixed: issue first, then the edit, then one commit per module.',
           'Scheduled tasks|Run recurring checks, regressions, or reports without occupying this session.',

@@ -17,13 +17,9 @@ const markdown = readFileSync(file, 'utf8')
 /** 本包已注册的工具名（与 manifest 测试共用同一事实来源）。 */
 const KNOWN_TOOLS = new Set([
   'github_workflow',
-  'code_standardize',
-  'memory_save',
-  'memory_list',
-  'memory_search',
-  'memory_read',
-  'memory_import',
-  'memory_export',
+  'read',
+  'grep',
+  'glob',
   'schedule_create',
   'schedule_edit',
   'schedule_list',

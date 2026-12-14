@@ -77,13 +77,10 @@ test('文案技能覆盖去 AI 味、AIGC 自检与降重三段', () => {
   }
 })
 
-test('记忆与流程接上了：技能与宪章都说清何时读写记忆', () => {
-  const read = (relative) => readFileSync(join(root, relative), 'utf8')
-  const retro = read('skills/rd-retro/SKILL.md')
-  const spec = read('skills/rd-spec/SKILL.md')
-  const charter = read('cordis.patch.yml')
-  assert.match(retro, /memory_search/u, '复盘要先查记忆')
-  assert.match(spec, /memory_search/u, '写方案前要先找现成模板')
-  assert.match(charter, /memory_save/u, '宪章的沉淀要写进长期记忆')
-  assert.match(charter, /memory_search/u, '开工前要能查到历史做法')
+test('沉淀与交接写清了时机：confluence 与报告经验行', () => {
+  const charter = readFileSync(join(root, 'cordis.patch.yml'), 'utf8')
+  assert.match(charter, /confluence_board/u, '跨会话交接要写看板')
+  assert.match(charter, /经验：/u, '没有看板时报告末行写经验')
+  assert.equal(charter.includes('memory_save'), false, '长期记忆已下线')
+  assert.equal(charter.includes('memory_search'), false, '长期记忆已下线')
 })

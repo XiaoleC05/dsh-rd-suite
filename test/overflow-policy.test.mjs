@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 
 import { LIMITS, OVERFLOW_POLICIES, OVERFLOW_POLICY, truncateText } from '../lib/limits.js'
-import { searchEntries } from '../memory/lib/search.js'
+import { createRequestGuard } from '../code-pipeline/lib/trust.js'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const doc = readFileSync(join(root, 'docs', 'OVERFLOW.md'), 'utf8')
@@ -45,22 +45,13 @@ test('行为抽查：truncateText 走截断策略', () => {
   assert.match(result.text, /已截断 10 字符/u)
 })
 
-test('行为抽查：列表走分页策略，offset 能继续取', () => {
-  const entries = Array.from({ length: 5 }, (_, index) => ({
-    id: 'e' + index,
-    type: 'fix',
-    title: '标题' + index,
-    body: '正文够长，用于分页测试。',
-    tags: [],
-    hits: 0,
-    updatedAt: '2026-11-01T00:00:00.000Z',
-  }))
-  const document = { version: 1, entries }
-  const first = searchEntries(document, { limit: 2 })
-  const second = searchEntries(document, { limit: 2, offset: 2 })
-  assert.equal(first.entries.length, 2)
-  assert.equal(second.entries.length, 2)
-  assert.notEqual(first.entries[0].id, second.entries[0].id, 'offset 必须真的换一批')
-  assert.equal(first.total, 5, 'total 要让调用方知道还有多少')
+test('行为抽查：信任闸门走拒绝策略，缺服务时失败关闭', () => {
+  const guard = createRequestGuard(() => undefined)
+  const rejection = guard({ headers: {} })
+  assert.equal(rejection.status, 503)
+  assert.equal(rejection.code, 'guard-unavailable')
+  const forbidden = createRequestGuard(() => ({ requestRejection: () => 403 }))({ headers: {} })
+  assert.equal(forbidden.status, 403)
+  assert.equal(forbidden.code, 'forbidden')
 })
 

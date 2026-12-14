@@ -53,7 +53,7 @@ test('同一行出现两次只记一条（按行去重）', () => {
 
 test('词表：默认表可读，非法规则被过滤', () => {
   const rules = loadGlossary()
-  assert.ok(rules.length >= 4, '默认词表应至少有四条规则')
+  assert.ok(rules.length >= 3, '默认词表应至少有三条规则')
   for (const rule of rules) {
     assert.equal(typeof rule.canonical, 'string')
     assert.ok(Array.isArray(rule.variants) && rule.variants.length > 0)

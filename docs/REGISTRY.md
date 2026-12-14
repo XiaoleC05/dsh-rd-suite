@@ -5,17 +5,11 @@
 
 ## 工具
 
-七个，源码即事实，`node scripts/tool-inventory.mjs --strict` 与文档对账：
+一个，源码即事实，`node scripts/tool-inventory.mjs --strict` 与文档对账：
 
 | 工具 | 作用 |
 |---|---|
 | `github_workflow` | 预检 / 建单 / 开分支 / 开 PR / 合 PR / 关单 / 发版 |
-| `memory_save` | 写入四类长期记忆（技术模板 / 踩坑 / 修复方案 / 策略） |
-| `memory_list` | 分页列出记忆，按类型与关键词筛选 |
-| `memory_search` | 开工前检索可复用做法 |
-| `memory_read` | 读取单条记忆全文 |
-| `memory_import` | 导入外部记忆集 |
-| `memory_export` | 导出为可迁移文本 |
 
 ## 技能
 
@@ -26,10 +20,7 @@
 
 | 路由 | 作用 |
 |---|---|
-| `/status` | 版本、轮次、审计历史与工具耗时 |
-| `/list`、`/entry` | 记忆库列表与单条全文 |
-| `/stats` | 容量、未使用条目、命中排行 |
-| `/export`、`/forget` | 导出与删除 |
+| `/dsh-code-pipeline/api/status` | 版本、轮次与工具耗时，供概览页 |
 
 ## 维护方式
 

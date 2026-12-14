@@ -150,7 +150,7 @@ export function collectHealth() {
   }))
 
   const manifest = JSON.parse(read('package.json'))
-  const packagingGaps = ['memory', 'skills', 'scripts', 'docs'].filter(
+  const packagingGaps = ['skills', 'scripts', 'docs'].filter(
     (directory) => !manifest.files.includes(directory),
   )
 

@@ -15,7 +15,7 @@ import { describeErrorCode, ERROR_CODES, knownCodes, retryableCodes } from '../l
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 
 /** 参与扫描的源码目录。 */
-const SOURCE_DIRECTORIES = ['github', 'code-pipeline', 'memory', 'lib']
+const SOURCE_DIRECTORIES = ['github', 'code-pipeline', 'lib']
 
 /** 递归收集 .js 文件。 */
 function collect(directory, found = []) {

@@ -4,7 +4,7 @@
  *
  * 诚实说明口径：这里统计的不是真实调用次数（客户端不上报），
  * 而是「技能名在各证据面出现的次数」——迭代账本、变更日志、README、
- * 宪章、其它技能的正文、记忆样例。它是能拿到的最强代理指标。
+ * 宪章与其它技能的正文。它是能拿到的最强代理指标。
  */
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
@@ -20,7 +20,6 @@ export const EVIDENCE_FILES = [
   'docs/CHANGELOG.md',
   'README.md',
   'cordis.patch.yml',
-  'memory/fixtures/recall-cases.json',
 ]
 
 /** 处置阈值。 */

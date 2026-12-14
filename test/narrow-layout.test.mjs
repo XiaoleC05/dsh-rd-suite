@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
-const MODULES = ['cards.js', 'code-pipeline.js', 'memory.js', 'hub-rd.js']
+const MODULES = ['cards.js', 'code-pipeline.js', 'hub-rd.js']
 
 /** 抽出所有 gridTemplateColumns 的取值。 */
 function gridTemplates(source) {
@@ -32,14 +32,6 @@ test('每个 grid 的像素下限都被 min(…, 100%) 包住', () => {
       }
     }
   }
-})
-
-test('记忆库两栏在窄屏下可回退', () => {
-  const source = readFileSync(join(root, 'client-sources', 'memory.js'), 'utf8')
-  const twoColumn = gridTemplates(source).find((template) => template.includes('34%'))
-  assert.ok(twoColumn !== undefined, '记忆库应当仍是两栏布局')
-  assert.match(twoColumn, /min\(\s*240px\s*,\s*100%\s*\)/u, '左栏下限要允许回退到 100%')
-  assert.match(twoColumn, /1fr/u, '右栏仍占剩余空间')
 })
 
 test('至少有一个模块用了 auto-fit 响应式网格', () => {

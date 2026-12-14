@@ -40,11 +40,11 @@ test('分级例外写明：L0 不套模板，L1 简化', () => {
   assert.match(charter, /L1.*验证：命令/u, 'L1 要写明用一行验证代替表格')
 })
 
-test('沉淀环节点名四个记忆类型与 memory_save', () => {
-  assert.match(charter, /memory_save/u)
-  for (const type of ['template', 'pitfall', 'fix', 'strategy']) {
-    assert.ok(charter.includes(type), `沉淀要写明记忆类型 ${type}`)
-  }
+test('沉淀环节写明 confluence 交接与报告经验行', () => {
+  assert.match(charter, /confluence_board/u)
+  assert.match(charter, /confluence_profile/u)
+  assert.match(charter, /经验：/u)
+  assert.equal(charter.includes('memory_save'), false, '长期记忆已下线')
 })
 
 test('子代理返回格式与报告口径一致：都要「未验证」', () => {

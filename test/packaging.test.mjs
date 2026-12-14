@@ -65,7 +65,7 @@ test('技能目录整体被打包，且每个技能都可见', () => {
 })
 
 test('所有运行时目录都被清单覆盖（新增模块自动纳入检查）', () => {
-  for (const directory of ['memory', 'skills', 'scripts']) {
+  for (const directory of ['skills', 'scripts']) {
     for (const file of walk(join(root, directory))) {
       assert.ok(covered(file), `files[] 未覆盖 ${file}`)
     }

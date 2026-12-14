@@ -1,8 +1,8 @@
 # dsh-rd-suite
 
-DeepSeek Harness 的研发模式：一个插件，把「分级 → 侦察 → 实现 → 验证 → 独立验收 → 交付」固化成流程，并接上 GitHub Issue 优先与长期记忆。
+DeepSeek Harness 的研发模式：一个插件，把「分级 → 侦察 → 实现 → 验证 → 独立验收 → 交付」固化成流程，并接上 GitHub Issue 优先流程。
 
-装上它，你在 DSH 里多一个可选的 Agent 预设（研发模式），以及 7 个工具、13 个技能和侧栏入口。
+装上它，你在 DSH 里多一个可选的 Agent 预设（研发模式），以及 1 个工具、13 个技能和侧栏入口。
 
 ## 它解决什么
 
@@ -11,7 +11,6 @@ DeepSeek Harness 的研发模式：一个插件，把「分级 → 侦察 → �
 | 上手就改代码，改完说不清对不对 | 先分级（L0–L3），L2/L3 先出规格卡与验收标准，改完逐条给证据 |
 | 一个仓库从没碰过，不知道从哪看 | 仓库地图按预算输出骨架，先看结构再决定读哪几段 |
 | 交付时说不清做了什么 | 交付报告固定写结论、改动、验收、审计四行 |
-| 跨会话接着做，上下文全丢 | 长期记忆按模板/坑/修法/策略四类存，开工前先检索 |
 | Issue、分支、提交、合并各做各的 | GitHub 流程固化为 7 步，一步不落 |
 
 ## 安装
@@ -42,9 +41,8 @@ plugin_manager install_bundle target=link:D:\path\dsh-rd-suite
 |---|---|---|
 | 研发模式预设 | Agent 预设 | 分级、流水线、关卡、报告模板都在预设的提示词里 |
 | GitHub 流程 | `github_workflow` 工具 | 预检 → 建单 → 分支 → 提交 → PR → 合并 → 关单 |
-| 长期记忆 | `memory_*` 六件套 | save / search / list / read / export / import |
 | 13 个技能 | 按需加载 | 规格、计划、隔离工作区、调试、测试、数据、Web、AI、降重、自检、复盘、生态 |
-| 侧栏面板 | rd-hub | 概览、记忆库、模式说明 |
+| 侧栏面板 | rd-hub | 概览、模式说明 |
 | 文档检索 | context7 MCP | 查库文档；未连不影响其它能力 |
 
 ## 使用场景
@@ -65,7 +63,6 @@ L2 以上会自动走 Issue 优先流程：一个模块一个 Issue，一次原�
 
 | 配置 | 默认 | 作用 |
 |---|---|---|
-| `memory` | 自动 | 长期记忆的存储位置与上限 |
 | `githubIssueFirstWorkflow` | `false` | 兼容旧预设的开关，新模式恒为开启 |
 | 风格判定 | 库函数 | `lib/style-gate.js` 的 `checkStyle` 给交付前的文本打分，不拦截生成 |
 
@@ -76,16 +73,14 @@ L2 以上会自动走 Issue 优先流程：一个模块一个 Issue，一次原�
 | 侧栏没有图标 | 宿主日志里有没有 `dsh-rd-suite: failed to import`；依赖装没装 |
 | 工具列表里没有 `github_workflow` | 预设是否选中研发模式；插件是否启用 |
 | `git push` 报连不上代理 | 关掉代理软件后清 `http.https://github.com.proxy`，或启动代理 |
-| 记忆里搜不到旧结论 | 换机器要 `memory_export` / `memory_import` |
 
 ## 结构
 
 | 目录 / 文件 | 作用 |
 |---|---|
-| `index.js` | **融合插件**：组合 `code-pipeline/` 与 `github/` 两个成员，并在写文件后自动格式化 |
+| `index.js` | **融合插件**：组合 `github/` 成员与只读状态路由 |
 | `code-pipeline/` | 只读状态路由、信任闸门与工作区根策略 |
 | `github/` | `github_workflow` 工具与 Issue 优先提示词 |
-| `memory/` | 长期记忆：技术模板、踩坑、bug 修复方案、策略模式，存 `~/.dsh/rd-suite/memory.json`；工具 `memory_save` / `memory_list` / `memory_search` / `memory_read` / `memory_import` / `memory_export`；只读路由 `/dsh-rd-memory/api/{list,entry,stats,export}` 供侧栏面板使用；`/dsh-code-pipeline/api/status` 给概览提供版本与账本进度 |
 | `client-sources/hub-rd.js` | 研发工作台入口页（唯一侧栏图标 + 概览） |
 | `client-sources/code-pipeline.js` · `github.js` · `cards.js` | 代码修正已无界面（只剩注入占位）、GitHub 设置行、模式卡片增强（`cards.js` 由 `scripts/vendor-cards.mjs` 生成） |
 | `client.js` | 合并后的浏览器模块（`node scripts/build-client.mjs` 生成，勿手改） |
@@ -97,7 +92,6 @@ L2 以上会自动走 Issue 优先流程：一个模块一个 Issue，一次原�
 | `scripts/verify-package.mjs` | 打包校验：files 覆盖、技能 frontmatter、成员目录、client.js 新鲜度 |
 | `scripts/dup-check.mjs` | 跨文件重复段落检测（降重的另一半） |
 | `scripts/flow-drill.mjs` | 全流程演练：假 git/gh 跑通建单、分支、PR、合并、关闭七步 |
-| `scripts/memory-recall.mjs` | 记忆召回基准：top1 准确率与 MRR，低于阈值即失败 |
 | `scripts/doc-cmd-check.mjs` | 校验文档里的示例命令：脚本存在、参数有出处 |
 | `scripts/board.mjs` | 刷新 README 里的进度块（标记之间替换，幂等） |
 | `scripts/release.mjs` | 版本推进：每 10 轮 minor，其余 patch，同时改清单与 CHANGELOG 骨架 |

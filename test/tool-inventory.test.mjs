@@ -46,16 +46,9 @@ test('同一文件多个工具都能抽出来，且不重复', () => {
   assert.deepEqual(extractToolNames(source), ['memory_list', 'memory_read'])
 })
 
-test('真实仓库：至少七个工具，包含 github_workflow 与 memory_search', () => {
+test('真实仓库：工具清单只剩 github_workflow', () => {
   const names = inventory()
-  assert.ok(names.length >= 7, `实际 ${names.length} 个`)
-  for (const required of [
-    'github_workflow',
-    'memory_save',
-    'memory_search',
-  ]) {
-    assert.ok(names.includes(required), `清单缺少 ${required}`)
-  }
+  assert.deepEqual(names, ['github_workflow'], '记忆与代码修正工具已下线')
 })
 
 test('文档对账：漏写会被点名', () => {
@@ -67,6 +60,9 @@ test('文档对账：漏写会被点名', () => {
 })
 
 test('文档里形如工具名的词才计入', () => {
-  const mentioned = mentionedTools('memory_save 与 code_standardize，还有不存在的 ghost_tool')
+  const mentioned = mentionedTools(
+    'memory_save 与 code_standardize，还有不存在的 ghost_tool',
+    ['memory_save'],
+  )
   assert.deepEqual(mentioned, ['memory_save'])
 })

@@ -61,10 +61,9 @@ test('报告模板含验收、审计与风险三行', () => {
   assert.match(report, /未运行：原因/u, '审计没跑时要写原因')
 })
 
-test('记忆与 GitHub 流程都写清了读写时机', () => {
-  assert.match(text, /memory_save/u)
-  assert.match(text, /memory_search/u)
-  assert.match(text, /开工前先 memory_search/u)
+test('GitHub 流程写清了步骤与停下时机', () => {
+  assert.equal(text.includes('memory_save'), false, '长期记忆已下线')
+  assert.equal(text.includes('memory_search'), false, '长期记忆已下线')
   for (const step of ['G0', 'G1', 'G3', 'G4', 'G5', 'G7'])
     assert.ok(text.includes(step), `缺少 ${step}`)
   assert.match(text, /precheck 返回 ok:false 就停下报告/u)

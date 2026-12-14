@@ -63,7 +63,7 @@ test('阈值：等于阈值不算超，超过才算', () => {
 })
 
 test('默认扫描目录覆盖本包源码', () => {
-  for (const path of ['index.js', 'lib', 'code-pipeline', 'github', 'memory', 'scripts']) {
+  for (const path of ['index.js', 'lib', 'code-pipeline', 'github', 'scripts']) {
     assert.ok(DEFAULT_PATHS.includes(path), `默认目录缺少 ${path}`)
   }
 })

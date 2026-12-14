@@ -15,7 +15,7 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 
 /** 需要被白名单覆盖的目录。 */
-const DIRECTORIES = ['scripts', 'lib', 'skills', 'code-pipeline', 'github', 'memory']
+const DIRECTORIES = ['scripts', 'lib', 'skills', 'code-pipeline', 'github']
 
 /**
  * 递归列出目录下的文件（相对仓库根）。

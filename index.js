@@ -3,17 +3,14 @@
  *
  * 一个插件主体同时承载：
  *   - GitHub Issue 优先流程（github_workflow 工具与提示词 section）
- *   - 长期记忆（memory_* 工具与只读路由）
  *   - 概览页的数据源（/dsh-code-pipeline/api/status）
  *   - 工具耗时统计
  *
- * 代码修正（code_standardize / code_list_files、写后自动格式化、模块关闭审计）
- * 已按需求下线：代码格式交给项目自己的 oxfmt / prettier / eslint / biome，
- * 我们只保留只读的 status 路由给概览页用。
+ * 代码修正与长期记忆已按需求下线：代码格式交给项目自己的
+ * oxfmt / prettier / eslint / biome，这里只保留只读 status 路由给概览页用。
  */
 import z from '@deepseek-ai/schemastery'
 import * as github from './github/index.js'
-import * as memory from './memory/index.js'
 import { collectStatus } from './code-pipeline/lib/status.js'
 import { collectRoots, pickHttpRoot } from './code-pipeline/lib/roots.js'
 import {
@@ -37,7 +34,6 @@ export const inject = ['webServer', 'tools', 'systemPrompt', 'subprocess', 'work
 export const Config = z.object({
   githubIssueFirstWorkflow: z.boolean().default(false),
   codePipeline: z.any(),
-  memory: z.any(),
 })
 
 /** 概览页读的状态接口前缀：保持不变，前端无需改。 */
@@ -56,13 +52,9 @@ export function apply(ctx, config) {
     if (typeof prototype?.register === 'function') delete tools.register
   }
 
-  memory.apply(
-    ctx,
-    config?.memory !== null && typeof config?.memory === 'object' ? config.memory : {},
-  )
-
-  // 只读状态路由：版本、轮次、审计历史与工具耗时，供概览页使用。
-  const guard = createRequestGuard({ maxBytes: 2 * 1024 * 1024 })
+  // 只读状态路由：版本、轮次与工具耗时，供概览页使用。
+  // 信任闸门读宿主 Connection 服务；缺服务时失败关闭（503），不裸奔。
+  const guard = createRequestGuard(() => ctx.get('connection'))
   const jsonResponse = (value) =>
     new Response(JSON.stringify(value), {
       status: 200,
@@ -77,7 +69,10 @@ export function apply(ctx, config) {
       resource: async (request) => {
         const rejection = guard(request)
         if (rejection) {
-          return new Response(JSON.stringify(rejectionPayload(rejection.code)), { status: 403 })
+          return new Response(JSON.stringify(rejectionPayload(rejection.code)), {
+            status: rejection.status,
+            headers: REJECTION_HEADERS,
+          })
         }
         try {
           const picked = pickHttpRoot(

@@ -1,6 +1,6 @@
 # 研发工作台
 
-一个入口装好整套研发能力：一个研发模式 + GitHub Issue 流程 + 长期记忆 + context7 文档检索。
+一个入口装好整套研发能力：一个研发模式 + GitHub Issue 流程 + context7 文档检索。
 
 ## 侧栏入口页
 
@@ -10,7 +10,7 @@
 - **三步开始**：新建会话选研发模式 → 写清目标与验收标准 → 照验收表核对结果。
 - **流水线 S1–S8**：规格卡 → 侦察 → 计划 → 实现 → 验证 → 独立验收 → 交付报告 → 沉淀；S5、S6 标为「关卡」。
 - **两道关卡**：S5 每条 AC 要有本会话真实运行过的证据；S6 由 `review_agent` 独立复核并先给 VERDICT。
-- **已装能力**：context7、GitHub 流程、长期记忆、定时任务、领域技能。
+- **已装能力**：context7、GitHub 流程、定时任务、领域技能。
 - **GitHub 固定流程**：有 GitHub 远程仓库时，每个模块都要先建 Issue，再按 `strategy` 决定是否走分支与 Pull Request；提交用 Conventional Commits 并在正文写 `Closes #N`，合并用 squash 并删分支，发版走 SemVer。默认收起，点开才展开；它不是设置项，不能关。
 - **和其他模式的区别**：研发模式在标准预设之上加了分级、关卡、独立验收、领域技能与固定的 GitHub 流程。
 
@@ -20,12 +20,12 @@
 
 - **研发模式**：唯一模式；侦察与验收是流程内的子代理角色（`subagent` / `review_agent` 复用同一个 rd 预设）。
 - **入口页**：状态带、三步开始、S1–S8 流水线、GitHub 固定流程 G0–G7、分级与关卡、已装能力、可折叠的模式差异。
-- **融合插件主体**：`github_workflow`（8 个动作）、`memory_*` 六件套与固定流程提示词；只读状态路由供概览页取数。
+- **融合插件主体**：`github_workflow`（8 个动作）与固定流程提示词；只读状态路由供概览页取数。
 - **context7 MCP**：文档检索工具。
 
 ## 维护
 
-源码全部在本仓库：融合入口 `index.js`，成员在 `code-pipeline/`、`github/`、`memory/`，界面在 `client-sources/`（入口页 `hub-rd.js`，卡片源由 `scripts/vendor-cards.mjs` 生成），技能在 `skills/`，测试在 `test/`。改完界面运行 `node scripts/build-client.mjs`；`npm test` 跑全部用例。
+源码全部在本仓库：融合入口 `index.js`，成员在 `code-pipeline/`、`github/`，界面在 `client-sources/`（入口页 `hub-rd.js`，卡片源由 `scripts/vendor-cards.mjs` 生成），技能在 `skills/`，测试在 `test/`。改完界面运行 `node scripts/build-client.mjs`；`npm test` 跑全部用例。
 
 ## 已知限制
 

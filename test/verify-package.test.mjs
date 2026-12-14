@@ -43,7 +43,6 @@ test('子路径写法也能覆盖目录', () => {
       'README.md',
       'code-pipeline/**',
       'github/',
-      'memory',
       'skills',
       'scripts',
       'docs',

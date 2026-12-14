@@ -24,7 +24,6 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)))
 export const REQUIRED_DIRECTORIES = [
   'code-pipeline',
   'github',
-  'memory',
   'skills',
   'scripts',
   'docs',

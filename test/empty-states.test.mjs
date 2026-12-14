@@ -98,7 +98,7 @@ function emptyKeys(dict) {
 }
 
 test('每个模块的空态都写了原因与下一步', () => {
-  for (const file of ['memory.js', 'hub-rd.js']) {
+  for (const file of ['hub-rd.js']) {
     for (const { namespace, dicts } of loadDictionaries(file)) {
       const keys = emptyKeys(dicts.zh)
       assert.ok(keys.length >= 1, `${file} / ${namespace} 没有空态键，检查是否漏了`)
@@ -119,10 +119,3 @@ test('每个模块的空态都写了原因与下一步', () => {
   }
 })
 
-test('记忆库两种空态区分开：整库为空 vs 过滤为空', () => {
-  const dictionaries = loadDictionaries('memory.js')
-  const dict = dictionaries.find((item) => item.namespace === 'rdMemory').dicts.zh
-  assert.notEqual(dict.empty, dict.emptyFiltered, '两种空态不能用同一句话')
-  assert.match(dict.empty, /memory_save/u, '整库为空要告诉读者怎么写入')
-  assert.match(dict.emptyFiltered, /换|清/u, '过滤为空要告诉读者怎么放宽条件')
-})

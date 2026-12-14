@@ -1,11 +1,12 @@
 # run_code 示例库
 
 示例展示**调用形状**，不保证每个工具在你这一轮都能用：以当轮工具列表为准。
-下面所有工具名都在本包已注册的工具清单里，测试会核对这一点。
+下面所有工具名都在宿主或本包的工具清单里，测试会核对这一点。
+PTC 执行器当前禁用（宿主缺包）；执行器可用后这些形状才适用，原生调用时按普通工具调用写。
 
 ## 什么时候值得用
 
-- 一次要读或改 **3 个以上**同类对象（文件、Issue、记忆条目）。
+- 一次要读或改 **3 个以上**同类对象（文件、Issue、PR）。
 - 需要在中间做筛选、去重、统计、汇总，再把**结果**带回上下文。
 - 需要按条件重试，而不是把失败的调用原样交给模型重发。
 
@@ -26,23 +27,21 @@ return { total: opened.length, failing: opened.filter((item) => item.failed > 0)
 ## 二、扇出扫描再合并
 
 ```js
-const roots = ['code-pipeline', 'github', 'memory']
-const audits = await Promise.all(
-  roots.map((root) => tools.code_standardize({ root, mode: 'report' })),
-)
-const needsFix = audits.reduce((sum, audit) => sum + (audit.needsFix ?? 0), 0)
-return { scanned: roots.length, needsFix, clean: needsFix === 0 }
+const paths = ['package.json', 'github/package.json', 'code-pipeline/README.md']
+const reads = await Promise.all(paths.map((path) => tools.read({ path })))
+const sizes = reads.map((result, index) => ({ path: paths[index], bytes: (result.content ?? '').length }))
+return { scanned: paths.length, largest: sizes.sort((a, b) => b.bytes - a.bytes)[0] }
 ```
 
 ## 三、筛选与统计替代逐条翻看
 
 ```js
-const found = await tools.memory_search({ query: '沙箱 ACL', limit: 20 })
-const byType = {}
-for (const entry of found.entries ?? []) {
-  byType[entry.type] = (byType[entry.type] ?? 0) + 1
+const found = await tools.grep({ pattern: 'github_workflow', path: 'github' })
+const byFile = {}
+for (const match of found.matches ?? []) {
+  byFile[match.path] = (byFile[match.path] ?? 0) + 1
 }
-return { hits: found.total ?? 0, byType, top: (found.entries ?? [])[0]?.title ?? null }
+return { hits: found.total ?? 0, byFile, top: Object.entries(byFile).sort((a, b) => b[1] - a[1])[0] ?? null }
 ```
 
 ## 四、带重试的串行写
@@ -56,10 +55,10 @@ async function withRetry(call, attempts = 2) {
   }
   return last
 }
-const saved = await withRetry(() =>
-  tools.memory_save({ type: 'pitfall', title: '示例标题', body: '示例正文，够十个字符。' }),
+const merged = await withRetry(() =>
+  tools.github_workflow({ action: 'merge_pr', pr: '#15', method: 'squash' }),
 )
-return { ok: saved.ok === true }
+return { ok: merged.ok === true }
 ```
 
 ## 不该这么写
@@ -67,7 +66,7 @@ return { ok: saved.ok === true }
 ```js
 // 反例：一个循环里逐条 await，且把全部原始结果带回上下文
 const all = []
-for (const file of files) all.push(await tools.code_standardize({ root: file, mode: 'report' }))
+for (const file of files) all.push(await tools.read({ path: file }))
 return all
 ```
 
