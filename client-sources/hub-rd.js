@@ -2,10 +2,10 @@
  * 研发工作台 — 唯一侧栏入口与主区页（合并客户端的一个 surface）。
  *
  * 按控制面板六维度组织：
- *   1 信息层级：仓库横幅 → 状态 KPI 卡 → 三步开始 → 流水线；低频明细全部收进折叠区。
+ *   1 信息层级：状态横幅 → 状态 KPI 卡 → 三步开始 → 流水线；低频明细全部收进折叠区。
  *   2 操作安全：面板只读，唯一动作是刷新；写操作发生在会话与 GitHub 流程里。
  *   3 数据流：30 秒轮询 /status，页面隐藏时暂停，回前台立即补一次；单卡错误边界 + 重试。
- *   4 环境标识：横幅常驻当前仓库根，数据属于哪个工作区一眼可见（本地单用户，无租户）。
+ *   4 状态标识：横幅常驻连接状态与数据新鲜度（本地单用户，无租户）。
  *   5 状态反馈：连接状态点（绿实时 / 黄陈旧 / 红不可达）+ 更新时间 + 可读错误原因与动作。
  *   6 模块化：横幅 / KPI 卡 / 折叠区 / 耗时表 / 命令面板各是独立组件，数据契约是 /status 载荷。
  *
@@ -32,8 +32,6 @@ window.__ModuleLoader__.load({
         subtitle: '一个模式覆盖完整研发流程：分级 → 侦察 → 实现 → 验证 → 独立验收 → 交付',
         overviewTab: '概览',
         facts: ['原生工具调用（PTC 待宿主）', '压缩阈值约 199k', '两道关卡', '8 个按需技能'],
-        bannerRepo: '当前仓库：',
-        bannerNoRepo: '未识别到工作区：在会话里打开一个仓库后刷新',
         bannerUpdated: '更新于 ',
         bannerPoll: '每 30 秒自动刷新，页面隐藏时暂停',
         bannerRefresh: '刷新',
@@ -149,8 +147,6 @@ window.__ModuleLoader__.load({
           'Two gates',
           '8 on-demand skills',
         ],
-        bannerRepo: 'Repository: ',
-        bannerNoRepo: 'No workspace detected: open a repository in a session, then refresh',
         bannerUpdated: 'Updated ',
         bannerPoll: 'Auto-refresh every 30s, paused while the page is hidden',
         bannerRefresh: 'Refresh',
@@ -460,16 +456,6 @@ window.__ModuleLoader__.load({
         border: '0.5px solid var(--dsw-alias-border-l2)',
         background: 'var(--dsw-alias-bg-layer1, transparent)',
       },
-      repoChip: {
-        fontSize: 12,
-        lineHeight: '18px',
-        fontWeight: 600,
-        color: 'var(--dsw-alias-label-primary)',
-        maxWidth: '100%',
-        overflow: 'hidden',
-        textOverflow: 'ellipsis',
-        whiteSpace: 'nowrap',
-      },
       connWrap: { display: 'flex', alignItems: 'center', gap: 6 },
       dot: { width: 8, height: 8, borderRadius: 999, flex: 'none' },
       dotOk: { background: 'var(--dsw-alias-success, #3a7d44)' },
@@ -761,11 +747,10 @@ window.__ModuleLoader__.load({
       : ({ children }) => children
 
     /**
-     * 仓库横幅：环境标识 + 连接状态 + 数据新鲜度 + 手动刷新。
-     * 本地单用户工具没有租户切换；横幅回答的是「这些数字属于哪个仓库、是不是新的」。
+     * 状态横幅：连接状态 + 数据新鲜度 + 手动刷新。
+     * 本地单用户工具不显示仓库路径；横幅只回答「这些数字是不是新的」。
      */
-    function RepoBanner({ t, feed, status, onRefresh }) {
-      const repo = typeof status?.root === 'string' && status.root !== '' ? status.root : null
+    function StatusBanner({ t, feed, onRefresh }) {
       const conn =
         feed.state === 'live'
           ? { key: 'connLive', tone: ui.dotOk }
@@ -777,11 +762,6 @@ window.__ModuleLoader__.load({
       return h(
         'div',
         { style: ui.banner },
-        h(
-          'span',
-          { style: ui.repoChip, title: repo ?? undefined },
-          repo ? t('bannerRepo') + repo : t('bannerNoRepo'),
-        ),
         h(
           'span',
           { style: ui.connWrap },
@@ -859,7 +839,7 @@ window.__ModuleLoader__.load({
       return h(
         'div',
         { style: ui.overview },
-        h(RepoBanner, { t, feed, status: live, onRefresh }),
+        h(StatusBanner, { t, feed, onRefresh }),
         feed.state === 'loading'
           ? h('p', { style: ui.hint, role: 'status' }, t('loading'))
           : null,
