@@ -13,16 +13,22 @@
  *   2. a wider `presetGuide` gate that also accepts those custom ids,
  *   3. its own locale namespace (`settings.rdPreset`) so both modules can
  *      register their dictionaries without colliding,
- *   4. the other three surface registrations (new-session chip, session header
- *      label, plugin-menu entry) removed — the shipped plugin keeps rendering
- *      those, and only the `settings.section` cell `agent-presets` is replaced.
+ *   4. the other surface registrations (new-session chip, composer chip, session
+ *      header label, plugin-menu entry) removed — the shipped plugin keeps
+ *      rendering those, and only the `settings.section` cell `agent-presets`
+ *      is replaced,
+ *   5. that replacement registers at `priority:-1` — the host registers the
+ *      same id at priority 0, and the slot system only allows shadowing at a
+ *      different priority (lowest renders). Same-priority registration throws
+ *      and takes the whole client bundle down with it.
  *
  * Run after a DSH upgrade:
- *   node scripts/vendor-preset-cards.mjs
+ *   DSH_APP_DIR=<resources/app 或 app.asar> node scripts/vendor-cards.mjs
+ * Sources may be an unpacked `resources/app` directory or an `app.asar` file.
  * The script fails loudly when an anchor no longer matches, which means the
  * shipped UI changed and the patches must be re-derived.
  */
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, writeFileSync } from 'node:fs'
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, statSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -57,15 +63,22 @@ const GUIDE_ZH = [
 const GUIDE_MAP_ENTRIES = [
   '[`rd`,{name:`rdGuideName`,intro:`rdGuideIntro`,explanation:`rdGuideExplanation`,usage:`rdGuideUsage`}]',
 ].join(',')
-/** Locate the Electron resources directory that holds app.asar. */
-function findAsar() {
+/** Locate the host bundle source: unpacked resources/app dir or app.asar. */
+function findSource() {
+  const candidates = []
+  if (process.env.DSH_APP_DIR) candidates.push(resolve(process.env.DSH_APP_DIR))
   const install = process.env.DSH_INSTALL_DIR
-  if (install) {
-    const candidate = resolve(install, '..', '..', '..', '..')
-    if (candidate.endsWith('app.asar') && existsSync(candidate)) return candidate
-  }
-  const fallback = resolve(process.env.USERPROFILE ?? '', 'AppData/Local/Programs/DeepSeek Harness/resources/app.asar')
-  return existsSync(fallback) ? fallback : undefined
+  if (install) candidates.push(resolve(install, '..', '..', '..', '..'))
+  const base = resolve(process.env.USERPROFILE ?? '', 'AppData/Local/Programs/DeepSeek Harness/resources')
+  candidates.push(join(base, 'app'), join(base, 'app.asar'))
+  for (const candidate of candidates) if (existsSync(candidate)) return candidate
+  return undefined
+}
+
+/** Read one bundle file from a directory source or an asar archive. */
+function readBundleFile(source, innerPath) {
+  if (statSync(source).isDirectory()) return readFileSync(join(source, innerPath))
+  return readAsarFile(source, innerPath)
 }
 
 /** Read one file inside an asar archive using the asar header (no dependencies). */
@@ -112,12 +125,12 @@ function cutBetween(text, startMarker, endMarker, label) {
 }
 
 function main() {
-  const asar = findAsar()
-  if (asar === undefined) {
-    throw new Error('app.asar not found — run this from a profile-launched shell (DSH_INSTALL_DIR) or set USERPROFILE')
+  const source = findSource()
+  if (source === undefined) {
+    throw new Error('host bundle not found — set DSH_APP_DIR to resources/app (or app.asar), or run from a profile-launched shell (DSH_INSTALL_DIR)')
   }
-  const manifest = JSON.parse(readAsarFile(asar, `${PKG}/package.json`).toString('utf8'))
-  let text = readAsarFile(asar, `${PKG}/lib/client.js`).toString('utf8')
+  const manifest = JSON.parse(readBundleFile(source, `${PKG}/package.json`).toString('utf8'))
+  let text = readBundleFile(source, `${PKG}/lib/client.js`).toString('utf8')
   if (!text.includes(`load({id:\`${SHIPPED_ID}\``)) {
     throw new Error('unexpected client bundle shape — the shipped UI changed')
   }
@@ -129,12 +142,14 @@ function main() {
     '},AgentPresetLabel);',
     'hero chip and header label',
   )
-  text = replaceOnce(
-    text,
+  // disposer 形状随宿主版本变体：0.2.x 无 composerChip，0.3.x 有。
+  const disposerVariants = [
+    'return()=>{creatorDraft=void 0;chip();composerChip();label()}',
     'return()=>{creatorDraft=void 0;chip();label()}',
-    'return()=>{creatorDraft=void 0}',
-    'section effect disposer',
-  )
+  ]
+  const disposer = disposerVariants.find((variant) => text.includes(variant))
+  if (disposer === undefined) throw new Error('anchor not found (section effect disposer) — the shipped UI changed, re-derive the patch')
+  text = replaceOnce(text, disposer, 'return()=>{creatorDraft=void 0}', 'section effect disposer')
   text = cutBetween(
     text,
     'scope.slots.inject(`plugins.add.actions`',
@@ -149,6 +164,15 @@ function main() {
 
   // 3. Own module id (must equal the bundle package name).
   text = replaceOnce(text, `load({id:\`${SHIPPED_ID}\``, `load({id:\`${OUR_ID}\``, 'module id')
+
+  // 3.5 Shadow the host's settings section at a lower priority (lowest renders).
+  // 同 id 同优先级会被槽位系统拒绝并抛错，连带整个客户端模块同步失败。
+  text = replaceOnce(
+    text,
+    'ctx.slots.register({name:`settings.section`,id:`agent-presets`,order:20,',
+    'ctx.slots.register({name:`settings.section`,id:`agent-presets`,order:20,priority:-1,',
+    'settings section shadow priority',
+  )
 
   // 4. Guide entries for the custom presets.
   text = replaceOnce(
@@ -184,7 +208,7 @@ function main() {
   for (const forbidden of ['conversation.hero.agentPreset', 'conversation.session.header.actions', 'plugins.add.actions', SHIPPED_NS]) {
     if (text.includes(forbidden)) throw new Error(`leftover after patch: ${forbidden}`)
   }
-  for (const required of [`load({id:\`${OUR_ID}\``, '`rd`,{name:']) {
+  for (const required of [`load({id:\`${OUR_ID}\``, '`rd`,{name:', 'priority:-1']) {
     if (!text.includes(required)) throw new Error(`missing after patch: ${required}`)
   }
 
@@ -194,7 +218,8 @@ function main() {
     ' * Copyright (c) DeepSeek; see ui/preset-cards/docs/DETAIL.md for attribution.',
     ' * Generated by scripts/vendor-preset-cards.mjs — do not edit by hand.',
     ' * Local changes: the guide entry for rd, a wider presetGuide gate,',
-    ` * the ${OUR_NS} locale namespace, and no duplicate surface registrations.`,
+    ` * the ${OUR_NS} locale namespace, no duplicate surface registrations,`,
+    ' * and priority:-1 on the settings.section cell to shadow the host entry.',
     ' */',
     '',
   ].join('\n')
@@ -207,7 +232,7 @@ function main() {
     throw new Error(`generated bundle does not parse: ${error.stderr?.toString() ?? error.message}`)
   }
   const size = readFileSync(outFile).length
-  process.stdout.write(`wrote ${outFile} (${size} bytes) from ${asar}\n`)
+  process.stdout.write(`wrote ${outFile} (${size} bytes) from ${source}\n`)
 }
 
 main()
