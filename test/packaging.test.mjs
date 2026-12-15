@@ -78,16 +78,17 @@ test('成员实现、文档、locale 与图标都在清单里', () => {
     'cordis.patch.yml',
     'README.md',
     'icon.svg',
+    'github/index.js',
     'docs/INDEX.md',
     'docs/REGISTRY.md',
     'locale/zh.json',
   ]) {
     assert.ok(covered(file), `files[] 未覆盖 ${file}`)
   }
-  for (const file of walk(join(root, 'code-pipeline')).filter((path) => !path.includes('/test/'))) {
+  for (const file of walk(join(root, 'code-pipeline', 'lib'))) {
     assert.ok(covered(file), `files[] 未覆盖 ${file}`)
   }
-  for (const file of walk(join(root, 'github')).filter((path) => !path.includes('/test/'))) {
+  for (const file of walk(join(root, 'github', 'lib'))) {
     assert.ok(covered(file), `files[] 未覆盖 ${file}`)
   }
 })

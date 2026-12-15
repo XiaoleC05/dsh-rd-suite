@@ -15,7 +15,7 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 
 /** 需要被白名单覆盖的目录。 */
-const DIRECTORIES = ['scripts', 'lib', 'skills', 'code-pipeline', 'github']
+const DIRECTORIES = ['scripts', 'lib', 'skills', 'code-pipeline/lib', 'github/lib', 'locale']
 
 /**
  * 递归列出目录下的文件（相对仓库根）。
@@ -46,21 +46,26 @@ function covered(path) {
   })
 }
 
-test('白名单覆盖每个目录下的文件', () => {
-  // docs/ 只发布面向使用者的部分，其余是开发过程资产（留在仓库，不进包）。
-  const REPO_ONLY_DOCS = new Set([
-    'docs/CHANGELOG.md',
-    'docs/DESIGN.md',
-    'docs/DETAIL.md',
-    'docs/ITERATION.md',
-    'docs/ITERATIONS.md',
-    'docs/CHECKLIST.md',
-  ])
-  assert.equal(REPO_ONLY_DOCS.size > 0, true)
+test('白名单覆盖运行时目录下的文件', () => {
   for (const directory of DIRECTORIES) {
     for (const path of walk(directory)) {
       assert.ok(covered(path), `${path} 不在 package.json 的 files 里，发布后会缺文件`)
     }
+  }
+})
+
+test('安装包排除废弃入口、成员测试及独立安装资源', () => {
+  assert.equal(covered('github/index.js'), true)
+  assert.equal(pkg.exports['./code-pipeline'], undefined)
+  for (const file of [
+    ...walk('github/test'),
+    'github/package.json',
+    'github/cordis.patch.yml',
+    'github/icon.svg',
+    'github/locale/zh.json',
+    'code-pipeline/README.md',
+  ]) {
+    assert.equal(covered(file), false, file)
   }
 })
 

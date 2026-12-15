@@ -7,40 +7,36 @@ import { fileURLToPath } from 'node:url'
 import { RESULT_ACTIONS, RESULT_FIELDS } from '../lib/result-schema.js'
 
 const packageRoot = fileURLToPath(new URL('..', import.meta.url))
+const bundleRoot = path.dirname(packageRoot)
 
 function readText(relative) {
   return readFileSync(path.join(packageRoot, relative), 'utf8')
 }
 
 function readJson(relative) {
-  return JSON.parse(readText(relative))
+  return JSON.parse(readFileSync(path.join(bundleRoot, relative), 'utf8'))
 }
 
-test('manifest declares the bundle patch and display resources', () => {
+test('the root bundle declares the GitHub runtime and keeps one install entry', () => {
   const manifest = readJson('package.json')
-  assert.equal(manifest.name, '@local/github-issue-first-workflow')
-  assert.equal(manifest.type, 'module')
+  assert.equal(manifest.name, 'dsh-rd-suite')
   assert.equal(manifest.dsh.bundle.patch, './cordis.patch.yml')
-  assert.equal(manifest.engines.dsh, '>=0.2.2-rc.1')
-  for (const exportName of ['.', './locale/*.json', './icon']) {
-    assert.ok(Object.hasOwn(manifest.exports, exportName), `missing export ${exportName}`)
+  assert.equal(manifest.exports['./github'], './github/index.js')
+  for (const resource of [
+    'package.json',
+    'cordis.patch.yml',
+    'icon.svg',
+    'locale/en.json',
+    'locale/zh.json',
+    'README.md',
+  ]) {
+    assert.equal(existsSync(path.join(packageRoot, resource)), false, resource)
   }
-  // 浏览器半已并入 bundle（client-sources/），成员包不再携带 client.js。
-  assert.equal(manifest.dsh.client, undefined)
-  assert.equal(manifest.exports['./client'], undefined)
-  assert.ok(!manifest.files.includes('client.js'))
-  assert.ok(manifest.files.includes('index.js'))
-  assert.ok(manifest.files.includes('locale/*.json'))
-  assert.ok(manifest.files.includes('icon.svg'))
-  assert.ok(existsSync(path.join(packageRoot, manifest.dsh.bundle.patch)))
 })
 
-test('the bundle patch inserts the Host row with the setting off by default', () => {
-  const patch = readText('cordis.patch.yml')
-  assert.match(patch, /id: github-issue-first-workflow/)
-  assert.match(patch, /name: '@local\/github-issue-first-workflow'/)
-  assert.match(patch, /githubIssueFirstWorkflow: false/)
-  assert.match(patch, /- insert:/)
+test('the bundle patch keeps the legacy row id for existing profile overrides', () => {
+  const patch = readFileSync(path.join(bundleRoot, 'cordis.patch.yml'), 'utf8')
+  assert.match(patch, /id: github-issue-first-workflow\s+name: 'dsh-rd-suite'\s+config:\s+githubIssueFirstWorkflow: false/u)
 })
 
 test('the Host plugin owns the prompt section and the tool', () => {
@@ -100,21 +96,19 @@ test('the retired code-audit hook stays out of the Host plugin', () => {
 test('both locales carry localized plugin metadata', () => {
   const en = readJson('locale/en.json')
   const zh = readJson('locale/zh.json')
-  assert.equal(typeof en.meta.title, 'string')
-  assert.equal(typeof en.meta.description, 'string')
-  assert.match(en.meta.title, /GitHub issue-first workflow/)
-  assert.equal(typeof zh.meta.title, 'string')
-  assert.equal(typeof zh.meta.description, 'string')
-  assert.match(zh.meta.title, /GitHub 规范化修复工作流/)
-  assert.ok(en.meta.description.length > 80)
-  assert.ok(zh.meta.description.length > 40)
+  assert.equal(en.meta.title, 'R&D suite')
+  assert.equal(zh.meta.title, '研发工作台')
+  assert.match(en.meta.description, /GitHub/i)
+  assert.match(zh.meta.description, /GitHub/i)
+  assert.doesNotMatch(en.meta.description, /code formatting/i)
+  assert.doesNotMatch(zh.meta.description, /代码修正/u)
   assert.equal(en.meta.detail, undefined)
   assert.equal(zh.meta.detail, undefined)
 })
 
 test('the bundle ships an original icon and a README', () => {
-  const icon = readText('icon.svg')
-  assert.match(icon, /<svg[^>]*width="36"[^>]*height="36"/)
+  const icon = readFileSync(path.join(bundleRoot, 'icon.svg'), 'utf8')
+  assert.match(icon, /<svg[^>]*width="64"[^>]*height="64"/)
   assert.doesNotMatch(icon, /<(script|style|image|foreignObject)\b/)
-  assert.ok(existsSync(path.join(packageRoot, 'README.md')))
+  assert.ok(existsSync(path.join(bundleRoot, 'README.md')))
 })

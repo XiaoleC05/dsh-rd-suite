@@ -1,7 +1,6 @@
 {
   "meta": {
     "title": "R&D suite",
-    "description": "One installation entry for the R&D mode, preset-card guide, context7 documentation lookup, code formatting, and the GitHub issue-first workflow.",
-    "detail": "docs/DETAIL.md"
+    "description": "Choose R&D mode to plan changes, verify results, and use the GitHub issue-first workflow. Open the R&D workbench to view status and tool timings."
   }
 }

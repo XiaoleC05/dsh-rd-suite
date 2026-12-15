@@ -27,7 +27,7 @@ return { total: opened.length, failing: opened.filter((item) => item.failed > 0)
 ## 二、扇出扫描再合并
 
 ```js
-const paths = ['package.json', 'github/package.json', 'code-pipeline/README.md']
+const paths = ['package.json', 'github/index.js', 'code-pipeline/README.md']
 const reads = await Promise.all(paths.map((path) => tools.read({ path })))
 const sizes = reads.map((result, index) => ({ path: paths[index], bytes: (result.content ?? '').length }))
 return { scanned: paths.length, largest: sizes.sort((a, b) => b.bytes - a.bytes)[0] }

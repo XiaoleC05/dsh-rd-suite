@@ -14,6 +14,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { checkFilesCoverage } from './verify-package.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 
@@ -113,11 +114,7 @@ export function collectHealth() {
   const testCount = testFiles.reduce((sum, relative) => sum + countTests(read(relative)), 0)
 
   const manifest = JSON.parse(read('package.json'))
-  const packagingGaps = ['code-pipeline', 'github', 'skills', 'scripts'].filter(
-    (directory) => !manifest.files.includes(directory),
-  )
-  // docs 自 1.6.0 起按白名单发布：只要有任何 docs/ 条目就算覆盖。
-  if (!manifest.files.some((entry) => String(entry).startsWith('docs/'))) packagingGaps.push('docs')
+  const packagingGaps = checkFilesCoverage(manifest)
 
   return {
     charter,

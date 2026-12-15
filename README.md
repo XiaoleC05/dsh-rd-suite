@@ -19,36 +19,32 @@ DeepSeek Harness 的「研发模式」插件：把分级开发、证据验收和
 ### 前置要求
 
 - DeepSeek Harness Desktop ≥ 0.2.3-alpha.1（Windows x64 为主）。
-- GitHub 流程需要 `gh` CLI 并已登录；无网络或未登录时预检会拦下，只做本地改动。
+- GitHub 流程需要联网并登录 `gh` CLI。GitHub 仓库预检失败时，先按提示恢复访问。
 - 开发者另需 Node.js ≥ 22 与 pnpm。
 
 ### 安装与运行
 
-从本地目录（开发时）：
+从 [GitHub Releases](https://github.com/XiaoleC05/dsh-rd-suite/releases) 下载 `dsh-rd-suite-<版本>.tgz`，在 DSH 中用「插件 → 添加插件」选择该文件。也可以在会话中指定本地文件。
 
 ```bash
-plugin_manager install_bundle target=link:D:\path\dsh-rd-suite
+plugin_manager install_bundle target="file:C:\path\dsh-rd-suite-X.Y.Z.tgz"
 ```
 
-从 tgz 文件（不联网分发）：
+开发时可以链接仓库根目录。
 
 ```bash
-plugin_manager install_bundle target=file:C:\path\dsh-rd-suite-2.0.0.tgz
+plugin_manager install_bundle target="link:D:\path\dsh-rd-suite"
 ```
 
-从 npm（包发布后可用）：
-
-```bash
-plugin_manager install_bundle target=dsh-rd-suite
-```
-
-安装后重启 DSH：侧栏出现研发工作台图标，预设列表多一个「研发模式」。新建会话选它，写一句任务即可：
+安装后打开侧栏「研发工作台」，新建会话选「研发模式」，写清要改什么和怎么验收。
 
 ```text
 给 src/date.ts 的 parseDate 补时区处理，验收：新增测试在旧实现上失败、新实现上通过。
 ```
 
 第一条回复会给出分级（如【L2｜跨文件功能】），随后是规格卡、实现与带证据的验收表。
+
+从已分开安装的旧版本升级时，先停用 `@local/github-issue-first-workflow`。确认套件中的 `github_workflow` 工具可用后，可以移除旧插件和用不到的 `.tgz`。
 
 ## 使用场景
 
@@ -102,12 +98,12 @@ PTC 执行器待宿主提供 `@deepseek-ai/dsh-tool-executor-ptc` 包；提供�
 | `index.js` | 融合插件：组合 `github/` 成员与只读状态路由 |
 | `cordis.patch.yml` | 预设、融合行与 MCP 行的完整声明 |
 | `client.js` | 合并后的浏览器模块（`node scripts/build-client.mjs` 生成，勿手改） |
-| `code-pipeline/` | 只读状态路由、信任闸门与工作区根策略 |
-| `github/` | `github_workflow` 工具与 Issue 优先提示词 |
+| `code-pipeline/lib` | 只读状态读取、宿主鉴权与工作区根策略 |
+| `github/index.js`、`github/lib` | `github_workflow` 工具与 Issue 优先提示词 |
 | `lib/` | 共享底座：错误码表、体积上限、重试判定、工具耗时统计 |
 | `skills/` | 8 个 rd-* 技能目录（正文 + references） |
 | `client-sources/` | 工作台入口页 `hub-rd.js`、模式卡片 `cards.js`（`scripts/vendor-cards.mjs` 生成）、`code-pipeline.js` 占位 |
-| `locale/` | 面板中英词条 |
+| `locale/` | 插件管理页的中英文名称与功能说明 |
 | `scripts/` | 门禁与维护脚本，逐个见下表 |
 | `icon.svg` | 插件图标源文件 |
 | `README.md` | 本文件 |
@@ -126,7 +122,7 @@ PTC 执行器待宿主提供 `@deepseek-ai/dsh-tool-executor-ptc` 包；提供�
 | `scripts/perf-budget.mjs` | 自检与全量测试的耗时预算 |
 | `scripts/build-client.mjs` | 合并 client-sources 生成 client.js |
 | `scripts/vendor-cards.mjs` | 从宿主预设卡片生成 cards.js |
-| `scripts/smoke-install.mjs` | 按 files[] 装最小副本并试加载 |
+| `scripts/smoke-install.mjs` | 按清单制作副本，验证入口、语言文件和注册结果 |
 | `scripts/verify-package.mjs` | 打包校验：files 覆盖 / frontmatter / 成员目录 / client 新鲜度 |
 | `scripts/flow-drill.mjs` | 假 git/gh 跑通 GitHub 七步 |
 | `scripts/rollback-drill.mjs` | 临时仓库真跑 revert 的回滚演练 |

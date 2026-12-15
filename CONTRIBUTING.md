@@ -40,6 +40,18 @@ node --check client.js
 - **文档**：README 面向使用者，开发过程留 `docs/`；结构表与打包清单由 `test/readme-structure.test.mjs` 对账，新增脚本要补行。
 - **依赖**：引入前说清装什么、解决什么、缺失时降级成什么（见 `docs/REFERENCES.md`）。
 
+## 发布安装包
+
+合入默认分支并通过 CI 后，构建客户端，核对实际包清单再发布。
+
+```bash
+node scripts/build-client.mjs
+node scripts/preflight.mjs
+npm pack --dry-run --json
+```
+
+确认产物包含根入口、客户端、图标、中英文元数据、技能和成员运行时代码。测试和旧的独立 GitHub 插件资源留在包外。每个 Release 上传一个与标签版本一致的 `dsh-rd-suite-<版本>.tgz`，历史记录保留在变更日志。
+
 ## 报告问题
 
 Issue 写清复现步骤、期望与实际、环境（DSH 版本 / 系统 / Node 版本）。安全相关问题不要公开贴密钥或凭据。

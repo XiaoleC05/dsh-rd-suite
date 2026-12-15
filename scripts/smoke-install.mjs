@@ -13,6 +13,7 @@
  */
 
 import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -134,14 +135,17 @@ export async function smokeInstall() {
     for (const relative of files) {
       cpSync(join(root, relative), join(staging, relative), { recursive: true })
     }
-    // npm 一定会带上 package.json，files[] 里不必列；副本里也要有，否则 import 解析不到包名。
-    cpSync(join(root, 'package.json'), join(staging, 'package.json'))
-    try {
-      JSON.parse(readFileSync(join(staging, 'package.json'), 'utf8'))
-    } catch (error) {
-      problems.push(
-        `副本缺少可解析的 package.json：${error instanceof Error ? error.message : String(error)}`,
-      )
+    // 从副本解析，避免误用源码入口。
+    const stagedManifest = join(staging, 'package.json')
+    cpSync(join(root, 'package.json'), stagedManifest)
+    const resolve = createRequire(stagedManifest).resolve
+    const exports = Object.keys(manifest.exports ?? {}).filter((path) => !path.includes('*'))
+    for (const path of [...exports, './locale/zh.json', './locale/en.json']) {
+      try {
+        resolve(manifest.name + path.slice(1))
+      } catch {
+        problems.push(`副本缺少导出 ${path}`)
+      }
     }
 
     const patch = readFileSync(join(staging, 'cordis.patch.yml'), 'utf8')
