@@ -13,12 +13,7 @@ import z from '@deepseek-ai/schemastery'
 import * as github from './github/index.js'
 import { collectStatus } from './code-pipeline/lib/status.js'
 import { collectRoots, pickHttpRoot } from './code-pipeline/lib/roots.js'
-import {
-  createRequestGuard,
-  rejectionPayload,
-  REJECTION_HEADERS,
-} from './code-pipeline/lib/trust.js'
-import { errorPayload } from './code-pipeline/lib/payload.js'
+import { createRequestGuard, REJECTION_HEADERS } from './code-pipeline/lib/trust.js'
 
 export const name = 'rd-suite'
 
@@ -52,13 +47,11 @@ export function apply(ctx, config) {
     if (typeof prototype?.register === 'function') delete tools.register
   }
 
-  // 只读状态路由：版本、轮次与工具耗时，供概览页使用。
-  // 信任闸门读宿主 Connection 服务；缺服务时失败关闭（503），不裸奔。
   const guard = createRequestGuard(() => ctx.get('connection'))
-  const jsonResponse = (value) =>
+  const jsonResponse = (value, status = 200) =>
     new Response(JSON.stringify(value), {
-      status: 200,
-      headers: { 'content-type': 'application/json; charset=utf-8', ...REJECTION_HEADERS },
+      status,
+      headers: REJECTION_HEADERS,
     })
   const effect = typeof ctx.effect === 'function' ? ctx.effect.bind(ctx) : null
   if (effect === null) return
@@ -66,13 +59,11 @@ export function apply(ctx, config) {
     ctx.webServer.register({
       kind: 'exact',
       path: `${API_PREFIX}/status`,
-      resource: async (request) => {
-        const rejection = guard(request)
+      auth: 'required',
+      resource: async (request, peer) => {
+        const rejection = guard(request, peer)
         if (rejection) {
-          return new Response(JSON.stringify(rejectionPayload(rejection.code)), {
-            status: rejection.status,
-            headers: REJECTION_HEADERS,
-          })
+          return jsonResponse({ error: { code: rejection.code } }, rejection.status)
         }
         try {
           const picked = pickHttpRoot(
@@ -84,14 +75,14 @@ export function apply(ctx, config) {
           return jsonResponse({
             ok: true,
             root: picked.root,
-            ...collectStatus({ root: picked.root }),
+            ...await collectStatus({ root: picked.root }),
           })
         } catch (cause) {
           ctx.logger?.warn?.(
             'rd-suite: status handler failed: ' +
               (cause instanceof Error ? cause.message : String(cause)),
           )
-          return new Response(JSON.stringify(errorPayload('internal')), { status: 500 })
+          return jsonResponse({ error: { code: 'internal' } }, 500)
         }
       },
     }),

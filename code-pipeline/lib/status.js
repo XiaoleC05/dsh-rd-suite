@@ -5,10 +5,9 @@
  * 也不能因为某个文件搬走就整块崩掉。
  */
 
-import { readFileSync } from 'node:fs'
-
-import { summarizeToolTiming } from '../../lib/tool-timing.js'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { summarizeToolTiming } from '../../lib/tool-timing.js'
 
 /**
  * 数账本里有多少行「第 N 轮」，以及最大的轮次号。
@@ -16,9 +15,14 @@ import { join } from 'node:path'
  * @returns {{ rows: number; lastRound: number }} 统计
  */
 export function countRounds(text) {
-  const matches = [...String(text ?? '').matchAll(/^\|\s*第\s*(\d+)\s*轮\s*\|/gmu)]
-  const rounds = matches.map((match) => Number(match[1])).filter((value) => Number.isFinite(value))
-  return { rows: matches.length, lastRound: rounds.length === 0 ? 0 : Math.max(...rounds) }
+  let rows = 0
+  let lastRound = 0
+  for (const [, value] of String(text ?? '').matchAll(/^\|\s*第\s*(\d+)\s*轮\s*\|/gmu)) {
+    rows += 1
+    const round = Number(value)
+    if (Number.isFinite(round) && round > lastRound) lastRound = round
+  }
+  return { rows, lastRound }
 }
 
 /**
@@ -33,34 +37,38 @@ export function latestVersion(text) {
 
 /**
  * 收集状态快照。
- * @param {{ root: string; readText?: (path: string) => string }} options - 仓库根与可注入的读取器
- * @returns {{ version?: string; rounds?: { rows: number; lastRound: number }; changelogVersion?: string; warnings: string[] }} 快照
+ * @param {{ root: string; readText?: (path: string) => string | Promise<string> }} options
  */
-export function collectStatus(options) {
-  const readText = options.readText ?? ((path) => readFileSync(path, 'utf8'))
+export async function collectStatus({ root, readText = (path) => readFile(path, 'utf8') }) {
+  const [manifestFile, ledgerFile, changelogFile] = await Promise.allSettled([
+    ['package.json'],
+    ['docs', 'ITERATIONS.md'],
+    ['docs', 'CHANGELOG.md'],
+  ].map(async (segments) => readText(join(root, ...segments))))
   const warnings = []
   let version
   let rounds
   let changelogVersion
 
-  try {
-    const manifest = JSON.parse(readText(join(options.root, 'package.json')))
-    if (typeof manifest?.version === 'string') version = manifest.version
-    else warnings.push('package.json 里没有 version')
-  } catch {
+  if (manifestFile.status === 'fulfilled') {
+    try {
+      const manifest = JSON.parse(manifestFile.value)
+      if (typeof manifest?.version === 'string') version = manifest.version
+      else warnings.push('package.json 里没有 version')
+    } catch {
+      warnings.push('读不到 package.json')
+    }
+  } else {
     warnings.push('读不到 package.json')
   }
 
-  try {
-    rounds = countRounds(readText(join(options.root, 'docs', 'ITERATIONS.md')))
-  } catch {
-    warnings.push('读不到 docs/ITERATIONS.md')
-  }
+  if (ledgerFile.status === 'fulfilled') rounds = countRounds(ledgerFile.value)
+  else warnings.push('读不到 docs/ITERATIONS.md')
 
-  try {
-    changelogVersion = latestVersion(readText(join(options.root, 'docs', 'CHANGELOG.md')))
+  if (changelogFile.status === 'fulfilled') {
+    changelogVersion = latestVersion(changelogFile.value)
     if (changelogVersion === undefined) warnings.push('CHANGELOG 里没有版本标题')
-  } catch {
+  } else {
     warnings.push('读不到 docs/CHANGELOG.md')
   }
 

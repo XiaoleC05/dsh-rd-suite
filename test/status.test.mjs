@@ -59,23 +59,28 @@ test('账本计轮次：数行数并取最大轮次', () => {
   assert.deepEqual(countRounds('没有表格'), { rows: 0, lastRound: 0 })
 })
 
+test('十五万行账本仍能计数并找出最大轮次', () => {
+  const ledger = '| 第 150001 轮 | first |\n' + '| 第 1 轮 | repeated |\n'.repeat(149999)
+  assert.deepEqual(countRounds(ledger), { rows: 150000, lastRound: 150001 })
+})
+
 test('版本提取取第一个版本标题，带 v 前缀也算', () => {
   assert.equal(latestVersion('## 1.2.3 — 2026-01-01'), '1.2.3')
   assert.equal(latestVersion('## v2.0.0-rc.1'), '2.0.0-rc.1')
   assert.equal(latestVersion('# 没有标题'), undefined)
 })
 
-test('正常仓库里读到版本、轮次与变更日志版本', () => {
-  const status = collectStatus({ root: workspace })
+test('正常仓库里读到版本、轮次与变更日志版本', async () => {
+  const status = await collectStatus({ root: workspace })
   assert.equal(status.version, '0.27.0')
   assert.deepEqual(status.rounds, { rows: 2, lastRound: 25 })
   assert.equal(status.changelogVersion, '0.27.0')
   assert.deepEqual(status.warnings, [])
 })
 
-test('文件缺失时字段缺省并记 warning，不抛错', () => {
+test('文件缺失时字段缺省并记 warning，不抛错', async () => {
   const empty = mkdtempSync(join(tmpdir(), 'rd-status-empty-'))
-  const status = collectStatus({ root: empty })
+  const status = await collectStatus({ root: empty })
   assert.equal(status.version, undefined)
   assert.equal(status.rounds, undefined)
   assert.equal(status.changelogVersion, undefined)
@@ -83,11 +88,32 @@ test('文件缺失时字段缺省并记 warning，不抛错', () => {
   rmSync(empty, { recursive: true, force: true })
 })
 
-test('package.json 没有 version 时也记 warning', () => {
+test('package.json 没有 version 时也记 warning', async () => {
   const partial = mkdtempSync(join(tmpdir(), 'rd-status-partial-'))
   writeFileSync(join(partial, 'package.json'), JSON.stringify({ name: 'x' }), 'utf8')
-  const status = collectStatus({ root: partial })
+  const status = await collectStatus({ root: partial })
   assert.equal(status.version, undefined)
   assert.ok(status.warnings.some((warning) => warning.includes('没有 version')))
   rmSync(partial, { recursive: true, force: true })
+})
+
+test('三个状态文件并行读取，单个文件失败仍返回其余数据', async () => {
+  const reads = new Map()
+  const status = collectStatus({
+    root: workspace,
+    readText(path) {
+      const read = Promise.withResolvers()
+      reads.set(path, read)
+      return read.promise
+    },
+  })
+  assert.equal(reads.size, 3)
+  reads.get(join(workspace, 'package.json')).resolve('{"version":"2.0.1"}')
+  reads.get(join(workspace, 'docs', 'ITERATIONS.md')).reject(new Error('missing'))
+  reads.get(join(workspace, 'docs', 'CHANGELOG.md')).resolve('## 2.0.1')
+  assert.deepEqual(await status, {
+    version: '2.0.1',
+    changelogVersion: '2.0.1',
+    warnings: ['读不到 docs/ITERATIONS.md'],
+  })
 })

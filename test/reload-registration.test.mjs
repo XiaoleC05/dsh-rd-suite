@@ -87,3 +87,23 @@ test('计时包装后的工具调用进入耗时统计，失败也记', async ()
   assert.equal(service.register, original)
   assert.ok(summarizeToolTiming().some((row) => row.tool === 'github_workflow' && row.calls === 1))
 })
+
+test('状态路由接受新版宿主已鉴权的 Peer，缺少凭据时关闭', async () => {
+  const { ctx } = fixtureContext([])
+  const routes = []
+  ctx.webServer.register = (route) => routes.push(route)
+  apply(ctx, {})
+
+  const route = routes.find(({ path }) => path === '/dsh-code-pipeline/api/status')
+  assert.equal(route.auth, 'required')
+  const request = new Request(`http://localhost${route.path}`)
+  const admitted = await route.resource(request, {})
+  assert.equal(admitted.status, 200)
+  assert.deepEqual(await admitted.json(), { ok: true, warnings: ['no-workspace'] })
+  assert.equal((await route.resource(request)).status, 503)
+
+  ctx.get = (service) => service === 'connection' ? { requestRejection: () => 403 } : undefined
+  const refused = await route.resource(request)
+  assert.equal(refused.status, 403)
+  assert.deepEqual(await refused.json(), { error: { code: 'forbidden' } })
+})

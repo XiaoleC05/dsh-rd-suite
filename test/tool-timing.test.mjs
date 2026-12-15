@@ -89,14 +89,14 @@ test('非法样本被忽略', () => {
   assert.deepEqual(summarizeToolTiming(), [])
 })
 
-test('状态载荷：有样本时带 toolTiming，没有时不出现', () => {
+test('状态载荷：有样本时带 toolTiming，没有时不出现', async () => {
   const workspace = mkdtempSync(join(tmpdir(), 'rd-timing-'))
   resetToolTiming()
-  const empty = collectStatus({ root: workspace })
+  const empty = await collectStatus({ root: workspace })
   assert.equal(empty.toolTiming, undefined, '没有样本时不该出现该字段')
 
   recordToolCall({ tool: 'demo', ms: 12 })
-  const withSamples = collectStatus({ root: workspace })
+  const withSamples = await collectStatus({ root: workspace })
   assert.equal(withSamples.toolTiming.length, 1)
   assert.equal(withSamples.toolTiming[0].tool, 'demo')
   rmSync(workspace, { recursive: true, force: true })
