@@ -71,10 +71,10 @@ function load() {
 }
 
 /** 起一个假 ctx，记录槽位与字典注册。 */
-function boot(pageSources) {
+function boot(pageSources, dictionaries = []) {
   const registrations = []
   const injections = []
-  const dictionaries = []
+  const cleanups = []
   const slots = {
     inject(key, callback) {
       injections.push(key)
@@ -89,24 +89,54 @@ function boot(pageSources) {
   }
   const locale = {
     register(namespace, dicts) {
-      dictionaries.push({ namespace, dicts })
-      return () => {}
+      assert.ok(!dictionaries.some((item) => item.namespace === namespace), `重复注册语言包 ${namespace}`)
+      const entry = { namespace, dicts }
+      dictionaries.push(entry)
+      return () => {
+        const index = dictionaries.indexOf(entry)
+        if (index !== -1) dictionaries.splice(index, 1)
+      }
     },
     bind(namespace) {
       const entry = dictionaries.find((item) => item.namespace === namespace)
       return (key) => (entry ? entry.dicts.zh[key] : key)
     },
   }
-  const ctx = { slots, locale, layout: {}, effect: (callback) => callback() }
+  const ctx = {
+    slots,
+    locale,
+    layout: {},
+    effect(callback) {
+      const cleanup = callback()
+      if (typeof cleanup === 'function') cleanups.push(cleanup)
+    },
+  }
   const plugin = load()((name) => {
     if (name === 'react') return React
     throw new Error('unexpected require: ' + name)
   }, pageSources)
   plugin.apply(ctx)
-  return { plugin, registrations, injections, dictionaries }
+  const dispose = () => {
+    for (const cleanup of cleanups.splice(0).reverse()) cleanup()
+  }
+  return { plugin, registrations, injections, dictionaries, dispose }
 }
 
 const fakePages = [[{ id: 'demo', labelKey: 'panelName', locale: 'rdHub', component: () => null }]]
+
+test('卸载工作台后可用同一语言服务重新加载侧栏入口', () => {
+  const dictionaries = []
+  const first = boot(fakePages, dictionaries)
+  assert.equal(dictionaries.length, 1)
+  first.dispose()
+
+  const second = boot(fakePages, dictionaries)
+  const sidebar = second.registrations.find(({ config }) => config.name === 'sidebar.panellist')
+  assert.ok(sidebar)
+  assert.equal(sidebar.config.label(), '研发工作台')
+  second.dispose()
+  assert.deepEqual(dictionaries, [])
+})
 
 test('侧栏只有一个入口，并登记同名主区页', () => {
   const { registrations } = boot(fakePages)

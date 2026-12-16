@@ -1658,7 +1658,9 @@ L3 任务会先出规格卡，实现后调用独立验收子代理复核，再�
     return {
       inject: ['slots', 'locale', 'layout'],
       apply(ctx) {
-        if (typeof ctx.locale?.register === 'function') ctx.locale.register(NS, STRINGS)
+        if (typeof ctx.locale?.register === 'function') {
+          ctx.effect(() => ctx.locale.register(NS, STRINGS), 'rd-hub: dictionaries')
+        }
         const t = typeof ctx.locale?.bind === 'function' ? ctx.locale.bind(NS) : (key) => key
         const pageTabs = []
         const sources = Array.isArray(pageSources) ? pageSources : []
