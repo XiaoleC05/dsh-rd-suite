@@ -119,11 +119,11 @@ window.__ModuleLoader__.load({
         collapse: '收起',
         retry: '重新渲染',
         liveTitle: '当前状态',
-        liveHint: '数字来自工作区的 package.json 与 docs/ITERATIONS.md；读不到就不显示。',
+        liveHint: '插件版本来自当前安装；轮次与变更日志来自所选工作区，工具耗时来自当前会话。',
         liveVersion: '插件版本',
         liveRounds: '已迭代轮次',
         liveLedger: '账本行数',
-        liveChangelog: '最新变更',
+        liveChangelog: '工作区变更日志',
         kpiCalls: '工具调用',
         kpiFailures: '失败 {n} 次',
         kpiSlowest: '最慢工具',
@@ -234,11 +234,11 @@ window.__ModuleLoader__.load({
         collapse: 'Collapse',
         retry: 'Render again',
         liveTitle: 'Current state',
-        liveHint: 'Read from the workspace package.json and docs/ITERATIONS.md; hidden when unavailable.',
+        liveHint: 'Plugin version comes from the installed bundle; rounds and changelog come from the selected workspace, and tool timing from the current session.',
         liveVersion: 'Plugin version',
         liveRounds: 'Iterations done',
         liveLedger: 'Ledger rows',
-        liveChangelog: 'Latest change',
+        liveChangelog: 'Workspace changelog',
         kpiCalls: 'Tool calls',
         kpiFailures: '{n} failed',
         kpiSlowest: 'Slowest tool',
@@ -869,7 +869,7 @@ window.__ModuleLoader__.load({
                 { style: ui.metrics },
                 h(Metric, {
                   label: t('liveVersion'),
-                  value: String(live.version ?? '—'),
+                  value: String(live.pluginVersion ?? '—'),
                   sub:
                     live.changelogVersion === undefined
                       ? undefined

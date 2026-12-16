@@ -56,7 +56,7 @@ plugin_manager install_bundle target="link:D:\path\dsh-rd-suite"
 
 **带 GitHub 流程交付**：L2 以上自动走 Issue 优先流程；提交信息用 `node scripts/commit-msg.mjs <消息文件>` 校验，提交前 `node scripts/secret-scan.mjs --staged` 扫密钥。
 
-**观测模式状态**：打开侧栏研发工作台，看版本、迭代轮次、工具调用与失败、最慢工具；数据每 30 秒刷新，页面隐藏时暂停。
+打开侧栏「研发工作台」查看插件版本、工作区迭代轮次、工具调用次数、失败次数和最慢工具。数据每 30 秒刷新，页面隐藏时暂停。
 
 ## 配置
 

@@ -9,6 +9,7 @@
  * 代码修正与长期记忆已按需求下线：代码格式交给项目自己的
  * oxfmt / prettier / eslint / biome，这里只保留只读 status 路由给概览页用。
  */
+import { readFileSync } from 'node:fs'
 import z from '@deepseek-ai/schemastery'
 import * as github from './github/index.js'
 import { collectStatus } from './code-pipeline/lib/status.js'
@@ -55,6 +56,8 @@ export function apply(ctx, config) {
     })
   const effect = typeof ctx.effect === 'function' ? ctx.effect.bind(ctx) : null
   if (effect === null) return
+  const manifest = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
+  const statusBase = { ok: true, pluginVersion: manifest.version }
   effect(() =>
     ctx.webServer.register({
       kind: 'exact',
@@ -71,9 +74,9 @@ export function apply(ctx, config) {
             new URL(request.url).searchParams.get('root'),
           )
           if (picked.root === null)
-            return jsonResponse({ ok: true, warnings: [picked.error ?? 'no-workspace'] })
+            return jsonResponse({ ...statusBase, warnings: [picked.error ?? 'no-workspace'] })
           return jsonResponse({
-            ok: true,
+            ...statusBase,
             root: picked.root,
             ...await collectStatus({ root: picked.root }),
           })

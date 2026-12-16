@@ -267,6 +267,7 @@ test('概览在拿到状态数据时显示真实数字，拿不到时保持静�
       status: {
         root: 'D:/work/widgets',
         version: '0.27.0',
+        pluginVersion: '2.0.42',
         rounds: { rows: 25, lastRound: 25 },
         changelogVersion: '0.27.0',
         toolTiming: [{ tool: 'github_workflow', calls: 4, meanMs: 3200, maxMs: 5000, failures: 1 }],
@@ -274,6 +275,7 @@ test('概览在拿到状态数据时显示真实数字，拿不到时保持静�
     }),
   ).join(' ')
   assert.match(withStatus, /当前状态/u)
+  assert.match(withStatus, /2\.0\.42 插件版本/u)
   assert.match(withStatus, /0\.27\.0/u)
   assert.match(withStatus, /25/u)
   assert.match(withStatus, /账本行数/u)

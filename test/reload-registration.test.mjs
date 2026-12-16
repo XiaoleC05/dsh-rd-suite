@@ -4,6 +4,7 @@
  * 宿主服务由多个插件共享，包装器必须只作用于本插件提交的工具定义。
  */
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { after, test } from 'node:test'
 
 import { apply } from '../index.js'
@@ -99,7 +100,12 @@ test('状态路由接受新版宿主已鉴权的 Peer，缺少凭据时关闭', 
   const request = new Request(`http://localhost${route.path}`)
   const admitted = await route.resource(request, {})
   assert.equal(admitted.status, 200)
-  assert.deepEqual(await admitted.json(), { ok: true, warnings: ['no-workspace'] })
+  const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
+  assert.deepEqual(await admitted.json(), {
+    ok: true,
+    pluginVersion: manifest.version,
+    warnings: ['no-workspace'],
+  })
   assert.equal((await route.resource(request)).status, 503)
 
   ctx.get = (service) => service === 'connection' ? { requestRejection: () => 403 } : undefined
