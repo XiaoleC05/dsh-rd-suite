@@ -4,7 +4,7 @@ DeepSeek Harness 的「研发模式」插件：把分级开发、证据验收和
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> 兼容 DSH 0.3.0-rc.3 · 当前版本 2.1.4 · 源码 [XiaoleC05/dsh-workbench](https://github.com/XiaoleC05/dsh-workbench)（`packages/rd-suite`） · [变更日志](docs/CHANGELOG.md) · [MIT 许可](LICENSE)
+> 兼容 DSH 0.3.0-rc.3 · 当前版本 2.1.4 · 源码 [XiaoleC05/dsh-rd-suite](https://github.com/XiaoleC05/dsh-rd-suite) · [变更日志](docs/CHANGELOG.md) · [MIT 许可](LICENSE)
 
 ## 特性
 
@@ -19,7 +19,7 @@ DeepSeek Harness 的「研发模式」插件：把分级开发、证据验收和
 
 ## 安装
 
-唯一安装源是 monorepo GitHub Releases：tag `rd-v2.1.4`，资产 `dsh-rd-suite-2.1.4.tgz`。已在 Workbench 中的用户从插件管理检查更新，一次性升级到 2.1.4；不保留旧版本。旧独立 `dsh-rd-suite` 仓库与旧 `dsh-assist-suite` 不再作为安装来源或共存组件。
+唯一安装源是 独立仓库 GitHub Releases：tag `rd-v2.1.4`，资产 `dsh-rd-suite-2.1.4.tgz`。已在 Workbench 中的用户从插件管理检查更新，一次性升级到 2.1.4；不保留旧版本。旧独立 `dsh-rd-suite` 仓库与旧 `dsh-assist-suite` 不再作为安装来源或共存组件。
 
 ### 前置要求
 
@@ -58,7 +58,7 @@ plugin_manager install_bundle target="link:D:\path\dsh-workbench\packages\rd-sui
 
 **日常小改**：说清要改什么。L0/L1 不写规格卡，直接改、直接验，一行「验证：命令 → 结果」。
 
-**接手陌生仓库**：先用 read / glob / grep 与 README、构建配置画出目录与入口骨架；只有在本套件源码目录（当前仓库的 `packages/rd-suite`，存在 `scripts/repo-map.mjs`）时才运行 `node scripts/repo-map.mjs <目录> --budget 3000`，其他仓库不要假设有该脚本。`rd-spec` 先给 2–3 个方案与取舍。
+**接手陌生仓库**：先用 read / glob / grep 与 README、构建配置画出目录与入口骨架；只有在本套件源码目录（当前仓库的 本仓库根目录，存在 `scripts/repo-map.mjs`）时才运行 `node scripts/repo-map.mjs <目录> --budget 3000`，其他仓库不要假设有该脚本。`rd-spec` 先给 2–3 个方案与取舍。
 
 **缺陷排查**：`rd-testing` 四阶段——稳定复现 → 定位到文件与行 → 最小修复 → 补一条会在旧代码上失败的测试。
 
@@ -194,6 +194,6 @@ PTC 已启用：`preset-rd` 使用 DSH 0.3.0-rc.3 官方 ptc 预设同款 `@deep
 
 ## 许可
 
-MIT，版权归 XiaoleC05。见 [LICENSE](LICENSE) 与 [docs/CHANGELOG.md](docs/CHANGELOG.md)。源码与问题跟踪在 [XiaoleC05/dsh-workbench](https://github.com/XiaoleC05/dsh-workbench) 的 `packages/rd-suite`；发布流程见仓库 [docs/RELEASE.md](../../docs/RELEASE.md)。
+MIT，版权归 XiaoleC05。见 [LICENSE](LICENSE) 与 [docs/CHANGELOG.md](docs/CHANGELOG.md)。源码与问题跟踪在 [XiaoleC05/dsh-workbench](https://github.com/XiaoleC05/dsh-workbench) 的 本仓库根目录；发布流程见仓库 [docs/RELEASE.md](../../docs/RELEASE.md)。
 
 致谢：流程与脚本做法参考 [github/spec-kit](https://github.com/github/spec-kit)、[Aider](https://github.com/Aider-AI/aider)、[gitleaks](https://github.com/gitleaks/gitleaks)、[commitlint](https://github.com/conventional-changelog/commitlint)、[release-please](https://github.com/googleapis/release-please)；技能参考接入 Vercel React Best Practices（MIT）、superpowers 的 verification-before-completion 与 tasteskill 设计研究，详见 [docs/REFERENCES.md](docs/REFERENCES.md)。

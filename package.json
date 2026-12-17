@@ -73,8 +73,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/XiaoleC05/dsh-workbench.git",
-    "directory": "packages/rd-suite"
+    "url": "git+https://github.com/XiaoleC05/dsh-rd-suite.git"
   },
   "keywords": [
     "dsh",
