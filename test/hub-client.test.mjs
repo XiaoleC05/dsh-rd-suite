@@ -304,7 +304,7 @@ test('数据流与容错：可见性感知轮询、错误翻译成原因与动�
   assert.match(source, /state: previous\.updatedAt === null \? 'offline' : 'stale'/u, '失败后区分不可达与陈旧')
 })
 
-test('概览能力列表与侧栏一致：不再提记忆库，也不把流程说成开关', () => {
+test('概览能力列表与侧栏一致：不再提记忆库，并标明 GitHub 交付与 MCP 配置由独立包提供', () => {
   const { dictionaries } = boot(fakePages)
   const dict = dictionaries.find((item) => item.namespace === 'rdHub').dicts
   const zhCaps = dict.zh.caps.join(' ')
@@ -313,11 +313,20 @@ test('概览能力列表与侧栏一致：不再提记忆库，也不把流程�
   assert.equal(zhCaps.includes('记忆库'), false, '长期记忆已下线')
   assert.equal(enCaps.includes('Memory|'), false, '长期记忆已下线')
 
-  const githubCap = dict.zh.caps.find((item) => item.startsWith('GitHub 流程|'))
+  const githubCap = dict.zh.caps.find((item) => item.startsWith('GitHub 交付|'))
   assert.ok(githubCap !== undefined)
+  assert.match(githubCap, /dsh-github-workflow/u, '说明独立插件提供工具')
+  assert.match(dict.zh.ghTitle, /独立插件/u)
+  assert.match(dict.en.ghTitle, /separate plugin/u)
   assert.equal(githubCap.includes('开关'), false, '流程已经固定，不能再写成开关')
+
+  const context7Cap = dict.zh.caps.find((item) => item.startsWith('context7|'))
+  assert.ok(context7Cap !== undefined)
+  assert.match(context7Cap, /dsh-mcp-config/u, '说明 MCP 配置来自独立 bundle')
+  const enContext7Cap = dict.en.caps.find((item) => item.startsWith('context7|'))
+  assert.ok(enContext7Cap !== undefined)
+  assert.match(enContext7Cap, /dsh-mcp-config/u, '英文侧同样说明 MCP 配置来源')
 
   const zhKeys = Object.keys(dict.zh).sort()
   assert.deepEqual(Object.keys(dict.en).sort(), zhKeys, '中英键集仍要一致')
 })
-

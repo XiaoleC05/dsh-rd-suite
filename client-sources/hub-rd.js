@@ -3,8 +3,9 @@
  *
  * 按控制面板六维度组织：
  *   1 信息层级：状态横幅 → 状态 KPI 卡 → 三步开始 → 流水线；低频明细全部收进折叠区。
- *   2 操作安全：面板只读，唯一动作是刷新；写操作发生在会话与 GitHub 流程里。
- *   3 数据流：30 秒轮询 /status，页面隐藏时暂停，回前台立即补一次；单卡错误边界 + 重试。
+ *   2 操作安全：面板只读，唯一动作是刷新；写操作发生在会话与 GitHub 交付插件里。
+ *   3 数据流：30 秒轮询 /status（显式带当前 root 与 sessionId），页面隐藏时暂停，回前台立即补一次；
+ *     切换作用域立即重取，AbortController + 序号丢弃迟到响应；单卡错误边界 + 重试。
  *   4 状态标识：横幅常驻连接状态与数据新鲜度（本地单用户，无租户）。
  *   5 状态反馈：连接状态点（绿实时 / 黄陈旧 / 红不可达）+ 更新时间 + 可读错误原因与动作。
  *   6 模块化：横幅 / KPI 卡 / 折叠区 / 耗时表 / 命令面板各是独立组件，数据契约是 /status 载荷。
@@ -31,7 +32,7 @@ window.__ModuleLoader__.load({
         panelName: '研发工作台',
         subtitle: '一个模式覆盖完整研发流程：分级 → 侦察 → 实现 → 验证 → 独立验收 → 交付',
         overviewTab: '概览',
-        facts: ['原生工具调用（PTC 待宿主）', '压缩阈值约 199k', '两道关卡', '8 个按需技能'],
+        facts: ['PTC 程序（run_code）', '压缩阈值约 199k', '两道关卡', '8 个按需技能'],
         bannerUpdated: '更新于 ',
         bannerPoll: '每 30 秒自动刷新，页面隐藏时暂停',
         bannerRefresh: '刷新',
@@ -40,7 +41,7 @@ window.__ModuleLoader__.load({
         connOffline: '不可达',
         connLoading: '连接中',
         loading: '正在读取状态：首次加载通常不到一秒',
-        errTrust: '信任闸门拒绝了请求（HTTP {code}）：从侧栏图标打开本面板，不要直接访问接口',
+        errTrust: '信任闸门拒绝了请求（HTTP {code}）：从 Workbench 首页「研发模式」或侧栏入口打开本面板，不要直接访问接口',
         errService: '宿主 Connection 服务不可用（HTTP {code}）：检查 DSH 是否完整启动，然后重试',
         errHttp: '状态接口返回 HTTP {code}：查看宿主日志后重试',
         errNetwork: '状态路由不可达：检查 bundle 是否启用，然后重试',
@@ -54,8 +55,8 @@ window.__ModuleLoader__.load({
         flowTitle: '流水线 S1–S8',
         flowHint:
           '标「关卡」的两步不接受口头通过：S5 要有本会话真实运行过的输出，S6 由 review_agent 亲自重跑。',
-        ghTitle: 'GitHub 固定流程',
-        ghHint: '有 GitHub 远程仓库时照这条走，没有开关；预检不通过就停下报告，不绕路。',
+        ghTitle: 'GitHub 交付（独立插件）',
+        ghHint: 'GitHub 交付规范保留在研发模式里；github_workflow 工具由独立插件 dsh-github-workflow 提供，安装并启用后按这条流程走。',
         ghSteps: [
           'G0 预检 strategy',
           'G1 每模块一个 Issue',
@@ -92,6 +93,9 @@ window.__ModuleLoader__.load({
         ],
         timingTitle: '工具耗时',
         timingHint: '本会话宿主侧记录的工具调用统计，按平均耗时排序；失败也计入。',
+        timingHintNoSession: '尚未定位到当前会话：会话就绪后才显示对应会话的工具耗时。',
+        timingNoSession: '尚未定位到当前会话：先打开或切回一个会话，再查看该会话的工具耗时。',
+        warningsTitle: '状态提示',
         timingTool: '工具',
         timingCalls: '调用',
         timingMean: '平均 ms',
@@ -101,17 +105,17 @@ window.__ModuleLoader__.load({
         timingOffline: '状态路由未连接：检查 bundle 是否启用后重试',
         capTitle: '已装能力',
         caps: [
-          '执行方式|当前原生工具调用；PTC 执行器待宿主提供后启用，可把多次调用合并成一个程序。',
-          'context7|直接检索库的最新官方文档，版本敏感的参数不凭记忆写。',
-          'GitHub 流程|仓库有 GitHub 远程时按固定流程走：先建 Issue，再改代码，最后一个模块一次提交。',
+          '执行方式|PTC 程序化工具调用（run_code）：只有 run_code 可直接调用，其余工具是程序内 SDK 绑定，可把多次调用合并成一个程序。',
+          'context7|由独立配置 bundle dsh-mcp-config 提供：直接检索库的最新官方文档，版本敏感的参数不凭记忆写。',
+          'GitHub 交付|独立插件 dsh-github-workflow 提供 github_workflow：有 GitHub 远程时按固定流程走，预检不通过就停下报告。',
           '定时任务|把巡检、回归、报表排成周期任务，不占当前会话。',
           '领域技能|rd-spec、rd-code-standards、rd-testing、rd-web、rd-data、rd-ai、rd-ecosystem、rd-selftest，按需加载。',
-          '只读面板|本面板只观测不写文件；改动发生在会话与 GitHub 流程里，高危动作在宪章红线内先征得同意。',
+          '只读面板|本面板只观测不写文件；改动发生在会话与独立 GitHub 交付插件里，高危动作在宪章红线内先征得同意。',
         ],
         diffTitle: '和其他模式的区别',
         diffs: [
           '标准模式：自由风格、按需用工具；研发模式固定一套流水线与验收段落。',
-          '执行方式：当前原生工具调用；PTC 执行器待宿主提供后启用。研发模式在标准预设之上加了分级、关卡、独立验收与领域技能。',
+          '执行方式：PTC 程序化工具调用（run_code），与官方 ptc 预设一致；研发模式在标准预设之上加了分级、关卡、独立验收与领域技能。',
           '极简模式：只保终端与图片；研发模式工具更全，但读、搜索与网页输出都有上限，也不挂 workflow。',
           '创造模式：改 DSH 自身；研发模式改项目代码。',
         ],
@@ -120,6 +124,7 @@ window.__ModuleLoader__.load({
         retry: '重新渲染',
         liveTitle: '当前状态',
         liveHint: '插件版本来自当前安装；轮次与变更日志来自所选工作区，工具耗时来自当前会话。',
+        liveHintNoSession: '插件版本来自当前安装；轮次与变更日志来自所选工作区，工具耗时需当前会话就绪后才显示。',
         liveVersion: '插件版本',
         liveRounds: '已迭代轮次',
         liveLedger: '账本行数',
@@ -127,7 +132,7 @@ window.__ModuleLoader__.load({
         kpiCalls: '工具调用',
         kpiFailures: '失败 {n} 次',
         kpiSlowest: '最慢工具',
-        emptyTabs: '成员页面未加载：检查 bundle 是否完整启用。',
+        emptyTabs: '当前没有额外的成员页面；概览、工具与运行状态不受影响。',
         paletteOpen: '搜索与跳转（Ctrl+K）',
         paletteTitle: '搜索与跳转',
         palettePlaceholder: '输入页签或能力名称',
@@ -142,7 +147,7 @@ window.__ModuleLoader__.load({
           'One mode for the whole delivery flow: tier → recon → implement → verify → independent review → report',
         overviewTab: 'Overview',
         facts: [
-          'Native tool calls (PTC pending host)',
+          'PTC programs (run_code)',
           'Compaction at about 199k',
           'Two gates',
           '8 on-demand skills',
@@ -155,7 +160,7 @@ window.__ModuleLoader__.load({
         connOffline: 'Unreachable',
         connLoading: 'Connecting',
         loading: 'Reading state: the first load usually takes under a second',
-        errTrust: 'The trust fence rejected the request (HTTP {code}): open this panel from the sidebar icon, not the raw endpoint',
+        errTrust: 'The trust fence rejected the request (HTTP {code}): open this panel from the Workbench home "R&D mode" entry or the sidebar entry, not the raw endpoint',
         errService: 'The host Connection service is unavailable (HTTP {code}): check that DSH started fully, then retry',
         errHttp: 'The status endpoint returned HTTP {code}: check the host log, then retry',
         errNetwork: 'The status route is unreachable: check that the bundle is enabled, then retry',
@@ -168,9 +173,9 @@ window.__ModuleLoader__.load({
         flowTitle: 'Pipeline S1–S8',
         flowHint:
           'Steps marked "gate" never pass on words alone: S5 needs output actually produced in this session, S6 reruns the checks through review_agent.',
-        ghTitle: 'Fixed GitHub flow',
+        ghTitle: 'GitHub delivery (separate plugin)',
         ghHint:
-          'Used whenever the remote is GitHub; there is no switch, and a failed preflight stops the task.',
+          'R&D mode keeps the GitHub delivery rules; the github_workflow tool comes from the separate dsh-github-workflow plugin. Install and enable it to use this flow.',
         ghSteps: [
           'G0 preflight strategy',
           'G1 one issue per module',
@@ -207,6 +212,9 @@ window.__ModuleLoader__.load({
         ],
         timingTitle: 'Tool timing',
         timingHint: 'Host-side call statistics for this session, sorted by mean duration; failures count too.',
+        timingHintNoSession: 'No active session yet: tool timing appears once the session is ready.',
+        timingNoSession: 'No active session yet: open or switch to a session, then view tool timing for that session.',
+        warningsTitle: 'Status notes',
         timingTool: 'Tool',
         timingCalls: 'Calls',
         timingMean: 'Mean ms',
@@ -216,17 +224,17 @@ window.__ModuleLoader__.load({
         timingOffline: 'The status route is not connected: check that the bundle is enabled, then retry',
         capTitle: 'Installed capabilities',
         caps: [
-          'Execution|Native tool calls today; the PTC executor arrives with a future host and can fold calls into one program.',
-          'context7|Reads the latest official documentation for a library instead of relying on memory.',
-          'GitHub workflow|With a GitHub remote the flow is fixed: issue first, then the edit, then one commit per module.',
+          'Execution|Programmatic tool calls (PTC, run_code): only run_code is callable directly; other tools are SDK bindings inside the program, so many calls can share one program.',
+          'context7|Provided by the separate dsh-mcp-config bundle: reads the latest official documentation for a library instead of relying on memory.',
+          'GitHub delivery|The separate dsh-github-workflow plugin provides github_workflow: on a GitHub remote, follow the fixed flow and stop on a failed preflight.',
           'Scheduled tasks|Run recurring checks, regressions, or reports without occupying this session.',
           'Domain skills|rd-spec, rd-code-standards, rd-testing, rd-web, rd-data, rd-ai, rd-ecosystem, rd-selftest, loaded on demand.',
-          'Read-only panel|This panel observes and never writes files; changes happen in the session and the GitHub flow, and risky actions ask first.',
+          'Read-only panel|This panel observes and never writes files; changes happen in the session and the separate GitHub delivery plugin, and risky actions ask first.',
         ],
         diffTitle: 'Differences from other modes',
         diffs: [
           'Standard mode: free-form, tools on demand; R&D mode enforces a pipeline and an acceptance section.',
-          'Execution: native tool calls today; PTC arrives with a future host. R&D mode adds tiers, gates, independent review, and domain skills on top of Standard.',
+          'Execution: programmatic tool calls (PTC, run_code), matching the official ptc preset. R&D mode adds tiers, gates, independent review, and domain skills on top of Standard.',
           'Minimal mode keeps only terminal and images; R&D mode keeps more tools but caps reads, searches, and web output, and mounts no workflow.',
           'Creator mode changes DSH itself; R&D mode changes project code.',
         ],
@@ -235,6 +243,7 @@ window.__ModuleLoader__.load({
         retry: 'Render again',
         liveTitle: 'Current state',
         liveHint: 'Plugin version comes from the installed bundle; rounds and changelog come from the selected workspace, and tool timing from the current session.',
+        liveHintNoSession: 'Plugin version comes from the installed bundle; rounds and changelog come from the selected workspace; tool timing appears once the current session is ready.',
         liveVersion: 'Plugin version',
         liveRounds: 'Iterations done',
         liveLedger: 'Ledger rows',
@@ -243,7 +252,7 @@ window.__ModuleLoader__.load({
         kpiFailures: '{n} failed',
         kpiSlowest: 'Slowest tool',
         emptyTabs:
-          'Member pages did not load: check that the bundle is fully enabled.',
+          'No additional member pages are available; the overview and tools still run normally.',
         paletteOpen: 'Search and jump (Ctrl+K)',
         paletteTitle: 'Search and jump',
         palettePlaceholder: 'Type a tab or capability name',
@@ -828,11 +837,14 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function Overview({ t, hasTabs, status, feed, onRefresh }) {
+    function Overview({ t, hasTabs, status, feed, onRefresh, timingScopeKnown = true }) {
       const live = status ?? null
       const [open, setOpen] = React.useState({ gh: false, guard: false, timing: false, caps: false, diff: false })
       const toggle = (key) => setOpen((previous) => ({ ...previous, [key]: !previous[key] }))
-      const timing = asList(live?.toolTiming)
+      const sessionReady = timingScopeKnown !== false
+      const timing = sessionReady ? asList(live?.toolTiming) : []
+      const warnings =
+        live === null ? [] : asList(live.warnings).filter((warning) => typeof warning === 'string' && warning !== '')
       const totalCalls = timing.reduce((sum, row) => sum + (Number(row.calls) || 0), 0)
       const totalFailures = timing.reduce((sum, row) => sum + (Number(row.failures) || 0), 0)
       const slowest = timing[0]
@@ -851,6 +863,18 @@ window.__ModuleLoader__.load({
               h('button', { type: 'button', style: ui.linkButton, onClick: onRefresh }, t('bannerRefresh')),
             )
           : null,
+        warnings.length === 0
+          ? null
+          : h(
+              'div',
+              { style: ui.card, role: 'status' },
+              h('span', { style: ui.h3 }, t('warningsTitle')),
+              h(
+                'ul',
+                { style: ui.list },
+                warnings.map((warning, index) => h('li', { key: index }, warning)),
+              ),
+            ),
         h(
           'ul',
           { style: ui.facts, 'aria-label': t('panelName') },
@@ -863,7 +887,7 @@ window.__ModuleLoader__.load({
           ? null
           : h(
               Section,
-              { title: t('liveTitle'), hint: t('liveHint') },
+              { title: t('liveTitle'), hint: sessionReady ? t('liveHint') : t('liveHintNoSession') },
               h(
                 'div',
                 { style: ui.metrics },
@@ -882,9 +906,9 @@ window.__ModuleLoader__.load({
                 }),
                 h(Metric, {
                   label: t('kpiCalls'),
-                  value: String(totalCalls),
-                  sub: fill(t('kpiFailures'), { n: totalFailures }),
-                  tone: totalFailures > 0 ? ui.toneWarn : undefined,
+                  value: sessionReady ? String(totalCalls) : '—',
+                  sub: sessionReady ? fill(t('kpiFailures'), { n: totalFailures }) : undefined,
+                  tone: sessionReady && totalFailures > 0 ? ui.toneWarn : undefined,
                 }),
                 h(Metric, {
                   label: t('kpiSlowest'),
@@ -938,12 +962,20 @@ window.__ModuleLoader__.load({
         ),
         h(
           Collapsible,
-          { title: t('timingTitle'), hint: t('timingHint'), open: open.timing, onToggle: () => toggle('timing'), t },
-          live === null
-            ? h('p', { style: ui.hint, role: 'status' }, t('timingOffline'))
-            : timing.length === 0
-              ? h('p', { style: ui.hint, role: 'status' }, t('timingEmpty'))
-              : h(TimingTable, { t, rows: timing }),
+          {
+            title: t('timingTitle'),
+            hint: sessionReady ? t('timingHint') : t('timingHintNoSession'),
+            open: open.timing,
+            onToggle: () => toggle('timing'),
+            t,
+          },
+          !sessionReady
+            ? h('p', { style: ui.hint, role: 'status' }, t('timingNoSession'))
+            : live === null
+              ? h('p', { style: ui.hint, role: 'status' }, t('timingOffline'))
+              : timing.length === 0
+                ? h('p', { style: ui.hint, role: 'status' }, t('timingEmpty'))
+                : h(TimingTable, { t, rows: timing }),
         ),
         h(
           Collapsible,
@@ -991,6 +1023,59 @@ window.__ModuleLoader__.load({
       )
     }
 
+    /** 当前主视图会话：mainView 引用计数 > 0 的那一行。 */
+    function currentSessionOf(sessions) {
+      const byId = sessions?.byId
+      if (byId === null || typeof byId !== 'object') return undefined
+      const rows = Array.isArray(byId) ? byId : Object.values(byId)
+      return rows.find(
+        (row) => row !== null && typeof row === 'object' && (row.retainedBy?.mainView ?? 0) > 0,
+      )
+    }
+
+    /** 最近工作区：没有当前会话时按 updatedAt 取最新的一项。 */
+    function recentWorkspaceOf(workspaces) {
+      const items = asList(workspaces?.items).filter((item) => item !== null && typeof item === 'object')
+      let best
+      let bestTime = -Infinity
+      for (const item of items) {
+        const stamp = typeof item.updatedAt === 'number' ? item.updatedAt : Date.parse(item.updatedAt ?? '')
+        const score = Number.isFinite(stamp) ? stamp : -Infinity
+        if (best === undefined || score > bestTime) {
+          best = item
+          bestTime = score
+        }
+      }
+      return best
+    }
+
+    /** 当前会话所属工作区根；没有会话时退到会话 cwd，再退到最近工作区。 */
+    function currentScopeOf(sessions, workspaces) {
+      const session = currentSessionOf(sessions)
+      const sessionId = typeof session?.id === 'string' && session.id !== '' ? session.id : undefined
+      const items = asList(workspaces?.items).filter((item) => item !== null && typeof item === 'object')
+      const owner =
+        sessionId === undefined
+          ? undefined
+          : items.find((item) => Array.isArray(item.sessionIds) && item.sessionIds.includes(sessionId))
+      let root = typeof owner?.path === 'string' && owner.path !== '' ? owner.path : undefined
+      if (root === undefined && typeof session?.cwd === 'string' && session.cwd !== '') root = session.cwd
+      if (root === undefined) {
+        const recent = recentWorkspaceOf(workspaces)
+        if (typeof recent?.path === 'string' && recent.path !== '') root = recent.path
+      }
+      return { sessionId, root }
+    }
+
+    /** 状态 URL 显式带当前 root 与 sessionId（有才带）。 */
+    function buildStatusUrl(scope) {
+      const params = new URLSearchParams()
+      if (typeof scope?.root === 'string' && scope.root !== '') params.set('root', scope.root)
+      if (typeof scope?.sessionId === 'string' && scope.sessionId !== '') params.set('sessionId', scope.sessionId)
+      const query = params.toString()
+      return '/dsh-code-pipeline/api/status' + (query === '' ? '' : '?' + query)
+    }
+
     function HubPage(props) {
       const t = typeof props?.t === 'function' ? props.t : (key) => key
       const tabs = Array.isArray(props?.pageTabs) ? props.pageTabs : []
@@ -1009,9 +1094,33 @@ window.__ModuleLoader__.load({
       // 命令面板：一个键盘入口覆盖页签与能力两类跳转。
       const [palette, setPalette] = React.useState({ open: false, query: '', cursor: 0 })
 
+      // 标准 props 的会话与工作区快照是作用域来源；拿不到时退化为不带参数的旧请求。
+      const sessionsState =
+        typeof props?.useSessions === 'function' ? props.useSessions((state) => state) : undefined
+      const workspacesState =
+        typeof props?.useWorkspaces === 'function' ? props.useWorkspaces((state) => state) : undefined
+      const scope = currentScopeOf(sessionsState, workspacesState)
+      const scopeKey = String(scope.root ?? '') + '\n' + String(scope.sessionId ?? '')
+      const scopeRef = React.useRef(scope)
+      scopeRef.current = scope
+      const requestSeq = React.useRef(0)
+      const abortRef = React.useRef(null)
+      const lastScopeRef = React.useRef(scopeKey)
+
       const load = React.useCallback(async () => {
+        const seq = requestSeq.current + 1
+        requestSeq.current = seq
+        const previous = abortRef.current
+        abortRef.current = null
+        if (previous !== null && typeof previous.abort === 'function') previous.abort()
+        const controller = typeof AbortController === 'function' ? new AbortController() : null
+        abortRef.current = controller
+        const url = buildStatusUrl(scopeRef.current)
         try {
-          const response = await fetch('/dsh-code-pipeline/api/status', { headers: { accept: 'application/json' } })
+          const options = { headers: { accept: 'application/json' } }
+          if (controller !== null) options.signal = controller.signal
+          const response = await fetch(url, options)
+          if (seq !== requestSeq.current) return
           if (!response.ok) {
             const described = describeFeedError(response.status)
             setFeed((previous) => ({
@@ -1022,11 +1131,13 @@ window.__ModuleLoader__.load({
             return
           }
           const payload = await response.json()
+          if (seq !== requestSeq.current) return
           if (payload && payload.ok !== false) {
             setStatus(payload)
             setFeed({ state: 'live', updatedAt: Date.now(), error: null })
           }
         } catch {
+          if (seq !== requestSeq.current) return
           const described = describeFeedError(null)
           setFeed((previous) => ({
             state: previous.updatedAt === null ? 'offline' : 'stale',
@@ -1039,6 +1150,12 @@ window.__ModuleLoader__.load({
       React.useEffect(() => {
         // 外部注入了状态（测试或宿主）就不轮询，避免覆盖注入值。
         if (props?.status) return undefined
+        // 切换工作区或会话：先清掉上一份数据，避免把旧会话耗时显示成当前作用域。
+        if (lastScopeRef.current !== scopeKey) {
+          lastScopeRef.current = scopeKey
+          setStatus(null)
+          setFeed({ state: 'loading', updatedAt: null, error: null })
+        }
         void load()
         const timer = setInterval(() => {
           // 页面隐藏时暂停无效刷新；回到前台由 visibilitychange 立即补一次。
@@ -1056,8 +1173,12 @@ window.__ModuleLoader__.load({
           if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
             document.removeEventListener('visibilitychange', onVisible)
           }
+          requestSeq.current += 1
+          const controller = abortRef.current
+          abortRef.current = null
+          if (controller !== null && typeof controller.abort === 'function') controller.abort()
         }
-      }, [])
+      }, [load, scopeKey])
 
       const select = React.useCallback((index) => {
         setActive(index)
@@ -1184,7 +1305,14 @@ window.__ModuleLoader__.load({
           h(
             PanelBoundary,
             { label: t('panelName'), retryLabel: t('retry') },
-            h(Overview, { t, hasTabs: tabs.length > 0, status, feed, onRefresh: () => void load() }),
+            h(Overview, {
+              t,
+              hasTabs: tabs.length > 0,
+              status,
+              feed,
+              timingScopeKnown: scope.sessionId !== undefined || Boolean(props?.status),
+              onRefresh: () => void load(),
+            }),
           ),
         ),
       ]
@@ -1341,18 +1469,34 @@ window.__ModuleLoader__.load({
         }
         const slots = ctx.slots
         if (slots === null || slots === undefined || typeof slots.register !== 'function') return
-        ctx.slots.inject('sidebar.panellist', () =>
-          ctx.slots.register(
-            {
-              name: 'sidebar.panellist',
-              id: PANEL_ID,
-              order: 20,
-              locale: NS,
-              label: () => t('panelName'),
-            },
-            PanelIcon,
-          ),
-        )
+        // Workbench owns the sidebar entry while present; standalone installs keep the original one.
+        ctx.slots.inject('sidebar.panellist', () => {
+          let dispose = null
+          const sync = () => {
+            const managed = typeof window !== 'undefined' && window.__DSH_WORKBENCH_ACTIVE__ === true
+            if (managed) {
+              if (dispose) { try { dispose() } catch {} dispose = null }
+            } else if (dispose === null) {
+              dispose = ctx.slots.register(
+                {
+                  name: 'sidebar.panellist',
+                  id: PANEL_ID,
+                  order: 20,
+                  locale: NS,
+                  label: () => t('panelName'),
+                },
+                PanelIcon,
+              )
+            }
+          }
+          const onPresence = () => sync()
+          if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('dsh-workbench:presence', onPresence)
+          sync()
+          return () => {
+            if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') window.removeEventListener('dsh-workbench:presence', onPresence)
+            if (dispose) { try { dispose() } catch {} dispose = null }
+          }
+        })
         ctx.slots.inject('main', function* () {
           yield ctx.slots.register(
             { name: 'main', key: PANEL_ID, locale: NS, inject: () => ({ pageTabs }) },

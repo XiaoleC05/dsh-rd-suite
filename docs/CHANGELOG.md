@@ -9,6 +9,32 @@
 
 ## 明细
 
+## 2.1.4 — 2026-12-17
+
+- 研发宪章继续去重压缩（prefix 4522→4281 字符）：§7 的 GitHub 交付步骤改为指向宿主 `github:issue-first-workflow` 与 G 锚点；S3 压缩为讨论模式说明并指向宿主 plan-mode/PTC，保留讨论句；§8 改为执行模式审批清单；§1 去掉模式括号。
+- 同步 DESIGN/DETAIL 的字符计数与宪章冲突守卫测试；本轮 rd-suite 全量 338 个测试通过。
+
+## 2.1.3 — 2026-12-17
+
+- 研发宪章、DESIGN/DETAIL 与文案守卫测试同步到讨论/执行模式：更新优先级、S3、§5.9、§8 与 plan-mode 尾段，移除旧回答模式提示词引用；保留 DSH plan mode 与 PTC `exit_plan_mode` 绑定独立。
+- 宪章 prefix 实测字符数从 4513 更新为 4522。
+
+## 2.1.2 — 2026-12-17
+
+- 移除重复的 Agent 预设设置项与内置预设卡片模块、vendor-cards 生成脚本及相关槽位 shadow 测试；保留官方 Agent-preset 设置入口与 `preset-rd` 注册，把研发模式说明与用法迁到打包的 locale 详情指南。
+- 同步客户端构建来源、UI 测试模块清单、文档与脚本数量守卫。
+
+## 2.1.1 — 2026-12-17
+
+- 修复回答模式 Plan 与 DSH 原生 Plan 的双 Plan 冲突：回答模式与宿主提示优先，`exit_plan_mode` 经 PTC SDK 绑定，并为 Chat/Plan 增加原生只读分支及 §8 只读规则。
+- 研发宪章去重压缩（4733→4513）：精简 GitHub 锚点、§5.3/§5.4/§5.7、S1 与 §4 路由等重复内容；同步 DESIGN/DETAIL 字符计数并增加宪章冲突与优先级守卫。
+
+## 2.1.0 — 2026-12-17
+
+- 将 GitHub 交付拆为独立插件 `dsh-github-workflow`，将 context7/playwright/codebase-memory 三行迁至独立 bundle `dsh-mcp-config`；研发套件只保留规范与技能，旧 profile 的 `github-issue-first-workflow` 行仍兼容。
+- 修复工作区根与元数据读取、工具耗时作用域；PTC 注册改用 DSH 0.3.0-rc.3 的 `tool-registry-ptc`，并修复预设中的条件工具分支与注册表适配。
+- 修复研发模式文案、运行时版本读取、Workbench 入口与只读运行摘要；更新 README、测试与发布文档。
+
 ## 2.0.3 — 2026-12-16
 
 - 研发工作台显示已安装的插件版本。工作区版本、账本和变更日志继续按工作区读取。(#165)

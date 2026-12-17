@@ -5,11 +5,12 @@
 
 ## 工具
 
-一个，源码即事实，`node scripts/tool-inventory.mjs --strict` 与文档对账：
+本包当前不注册模型工具：`github_workflow` 已拆到独立插件 `dsh-github-workflow`。
+`node scripts/tool-inventory.mjs --strict` 仍对账本包源码与文档：
 
 | 工具 | 作用 |
 |---|---|
-| `github_workflow` | 预检 / 建单 / 开分支 / 开 PR / 合 PR / 关单 / 发版 |
+| 无 | GitHub 工具见独立插件 `dsh-github-workflow` |
 
 ## 技能
 
@@ -24,11 +25,8 @@
 
 ## MCP 行
 
-| 行 | 服务器 | 状态 |
-|---|---|---|
-| `context7-mcp` | context7（库文档检索） | 启用 |
-| `playwright-mcp` | playwright（真实浏览器） | 默认禁用，按需启用 |
-| `codebase-memory-mcp` | codebase-memory（代码图谱） | 默认禁用，按需启用 |
+本包不再提供 MCP 行：context7、playwright、codebase-memory 已拆到独立配置型 bundle `dsh-mcp-config`。
+行 id 保持 `context7-mcp`、`playwright-mcp`、`codebase-memory-mcp`；context7 在该 bundle 中默认启用，另两条默认禁用。
 
 ## 维护方式
 

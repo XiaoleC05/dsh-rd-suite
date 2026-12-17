@@ -15,7 +15,7 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 
 /** 需要被白名单覆盖的目录。 */
-const DIRECTORIES = ['scripts', 'lib', 'skills', 'code-pipeline/lib', 'github/lib', 'locale']
+const DIRECTORIES = ['scripts', 'lib', 'skills', 'code-pipeline/lib', 'locale']
 
 /**
  * 递归列出目录下的文件（相对仓库根）。
@@ -54,19 +54,38 @@ test('白名单覆盖运行时目录下的文件', () => {
   }
 })
 
-test('安装包排除废弃入口、成员测试及独立安装资源', () => {
-  assert.equal(covered('github/index.js'), true)
+test('安装包不再包含拆出的 GitHub 插件、测试与废弃入口', () => {
+  assert.equal(pkg.exports['./github'], undefined)
   assert.equal(pkg.exports['./code-pipeline'], undefined)
+  assert.equal(pkg.files.some((entry) => entry === 'github' || entry.startsWith('github/')), false)
   for (const file of [
-    ...walk('github/test'),
-    'github/package.json',
-    'github/cordis.patch.yml',
-    'github/icon.svg',
-    'github/locale/zh.json',
+    'github/index.js',
+    'github/lib/service.js',
+    'github/test/manifest.test.mjs',
     'code-pipeline/README.md',
   ]) {
     assert.equal(covered(file), false, file)
   }
+})
+
+test('MCP 行已整体迁到独立 bundle，本包不再包含这些行或依赖', () => {
+  const patch = readFileSync(join(root, 'cordis.patch.yml'), 'utf8')
+  const code = patch
+    .split('\n')
+    .filter((line) => !line.trimStart().startsWith('#'))
+    .join('\n')
+  for (const id of ['context7-mcp', 'playwright-mcp', 'codebase-memory-mcp']) {
+    assert.equal(code.includes('id: ' + id), false, id + ' 行已迁到 dsh-mcp-config')
+  }
+  assert.equal(code.includes('@deepseek-ai/dsh-mcp-client'), false, '本包不再插入 MCP 客户端行')
+  const dependencies = {
+    ...pkg.dependencies,
+    ...pkg.devDependencies,
+    ...pkg.peerDependencies,
+    ...pkg.optionalDependencies,
+  }
+  assert.equal(Object.keys(dependencies).some((name) => name.includes('mcp')), false, '本包不依赖 MCP')
+  assert.equal(JSON.stringify(pkg).includes('dsh-mcp-config'), false, '清单不引用独立 MCP 配置包')
 })
 
 test('每个脚本都被测试或文档引用，不留孤儿', () => {
@@ -101,5 +120,6 @@ test('每个 .mjs 都能通过语法检查', () => {
 
 test('脚本数量与目录实况一致（防止白名单式硬编码）', () => {
   const onDisk = walk('scripts').filter((path) => path.endsWith('.mjs')).length
-  assert.ok(onDisk >= 30, `脚本只有 ${onDisk} 个，少了说明有文件未被枚举`)
+  // vendor-cards 生成器移除后为 29 个；低于该值说明有文件未被枚举。
+  assert.ok(onDisk >= 29, `脚本只有 ${onDisk} 个，少了说明有文件未被枚举`)
 })
